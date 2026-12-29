@@ -27,6 +27,8 @@ internal sealed class LightEngine : IDisposable
     public bool Dark { get; set; }
     /// <summary>Makes the F row pulse red.</summary>
     public bool Alarm { get; set; }
+    /// <summary>Draws over the effect; gets the picture and the time in seconds.</summary>
+    public Action<int[], double>? Over { get; set; }
     public double Fps { get; private set; }
     /// <summary>Lights around the edge: they copy the nearest keys.</summary>
     public bool Ring { get; set; } = true;
@@ -47,7 +49,7 @@ internal sealed class LightEngine : IDisposable
     {
         timeBeginPeriod(1);
         var clock = Stopwatch.StartNew(); double started = 0, next = 0, fpsFrom = 0, confirmAt = double.MaxValue; int count = 0, confirms = 0;
-        int[]? sent = null; double sentAt = 0; IKeyFx? broken = null; int[]? map = null; bool mapRight = true; int ringBad = 0;
+        int[]? sent = null; double sentAt = 0; IKeyFx? broken = null; int[]? map = null; bool mapRight = true; int ringBad = 0; bool overBroken = false;
         try
         {
             while (!_stop.IsSet)
@@ -68,6 +70,7 @@ internal sealed class LightEngine : IDisposable
                 if (fx is not null && !Dark && fx != broken)
                     try { fx.Render(f, (now - started) / 1000); }
                     catch (Exception ex) { broken = fx; Array.Clear(f); Log.Write("[Luces] el efecto ha fallado y se detiene: " + ex); }
+                if (Over is { } over && !Dark && !overBroken) try { over(f, now / 1000); } catch (Exception ex) { overBroken = true; Log.Write("[Luces] lo de encima ha fallado: " + ex); }
                 if (Alarm && !Dark) Pulse(f, now / 1000);
                 _frame = f;
 
