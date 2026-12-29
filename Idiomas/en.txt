@@ -1,0 +1,1554 @@
+# Veletapp in English.
+# Each text is in Spanish on one line and in English on the next, which starts with two spaces.
+# {0}, {1}... stand for whatever the program puts there. \n is a new line. Lines starting with # are notes.
+# To add a language, copy this file with its two-letter code (de.txt, fr.txt...) and translate the second lines.
+idioma
+  English
+
+# ---- menu and pages ----
+Inicio
+  Home
+Teclado
+  Keyboard
+Luces
+  Lights
+Teclas
+  Keys
+Dial y pantallas
+  Dial and displays
+Aparatos
+  Devices
+Ratón
+  Mouse
+Auriculares
+  Headphones
+Todos los aparatos
+  All devices
+Baterías
+  Batteries
+Entorno
+  Surroundings
+Perfiles
+  Profiles
+Lámparas
+  Lamps
+Conexiones
+  Connections
+Ajustes
+  Settings
+Lo que ves es lo que muestra tu teclado ahora mismo.
+  What you see is what your keyboard is showing right now.
+Elige una tecla del dibujo, o púlsala en el teclado, y dile qué debe hacer.
+  Pick a key in the picture, or press it on the keyboard, and tell it what to do.
+Lo que enseñan el dial y las teclas D1 a D4.
+  What the dial and the D1 to D4 keys show.
+Sensibilidad, frecuencia y botones.
+  Sensitivity, polling rate and buttons.
+El sonido de cada juego, en los auriculares que conectes.
+  The right sound for each game, on any headphones you plug in.
+Lo que hay conectado y cómo se comportan sus luces.
+  What is connected and how its lights behave.
+Todo lo que va a pilas o batería.
+  Everything that runs on a battery.
+Luces, teclas, sonido y ratón distintos para cada juego o programa.
+  Different lights, keys, sound and mouse settings for each game or program.
+Luces de la habitación que siguen la imagen por la red de casa.
+  Room lights that follow the picture over your home network.
+Stream Deck, OBS, Discord y OpenRGB.
+  Stream Deck, OBS, Discord and OpenRGB.
+Cómo se comporta Veletapp.
+  How Veletapp behaves.
+Minimizar
+  Minimize
+Maximizar
+  Maximize
+Cerrar
+  Close
+
+# ---- status ----
+{0} aparatos\nPerfil: {1}
+  {0} devices\nProfile: {1}
+{0} está usando el teclado.
+  {0} is using the keyboard.
+No encuentro el Everest Max. Comprueba el cable.
+  Can't find the Everest Max. Check its cable.
+El teclado no acepta las luces.
+  The keyboard isn't accepting the lights.
+Everest Max conectado\nPerfil: {0}
+  Everest Max connected\nProfile: {0}
+{0} tiene el teclado ocupado
+  {0} is keeping the keyboard busy
+{0} Windows te pedirá permiso.
+  {0} Windows will ask for permission.
+Solo un programa puede manejarlo. Ciérralo y Veletapp toma el relevo en unos segundos.
+  Only one program can control it. Close it and Veletapp takes over in a few seconds.
+Base Camp sigue funcionando por detrás
+  Base Camp is still running in the background
+Su servicio usa el teclado a la vez y por eso no obedece a las luces.
+  Its service uses the keyboard at the same time, so the lights don't respond.
+El teclado se ha quedado atascado
+  The keyboard is stuck
+No acepta colores de ningún programa. Reinícialo; si sigue igual, desenchúfalo unos segundos.
+  It isn't accepting colors from any program. Restart it; if nothing changes, unplug it for a few seconds.
+Reiniciar el teclado
+  Restart the keyboard
+Cerrarlo ahora
+  Close it now
+
+# ---- home ----
+{0}, elegido
+  {0}, selected
+Las luces están apagadas
+  The lights are off
+Tus luces
+  Your lights
+Lo que muestran tus aparatos y lámparas
+  What your devices and lamps are showing
+Conectado
+  Connected
+Conectado, con dial y numérico
+  Connected, with dial and numpad
+Conectado, con dial
+  Connected, with dial
+Conectado, con numérico
+  Connected, with numpad
+Conectado, {0}
+  Connected, {0}
+Sin conectar
+  Not connected
+Sin conectar, {0}
+  Not connected, {0}
+Apagado
+  Off
+En reposo
+  Asleep
+En reposo, {0}
+  Asleep, {0}
+Cargando
+  Charging
+Cargando, {0}
+  Charging, {0}
+Brillo
+  Brightness
+Sonido
+  Sound
+Gráfica
+  Graphics card
+Sin ecualizar
+  No equalizer
+El mío
+  My own
+1 baja
+  1 low
+{0} bajas
+  {0} low
+Todas bien
+  All good
+Ver todas
+  See all
+Ver todas las baterías
+  See all batteries
+Todos los efectos
+  All effects
+Sin dato
+  No data
+sin dato
+  no data
+{0} % de uso
+  {0} % in use
+Aparato
+  Device
+
+# ---- devices ----
+Su efecto
+  Its own
+Como el teclado
+  Like the keyboard
+Un color
+  One color
+Luces de {0}
+  Lights of {0}
+Mientras Veletapp lleva sus luces, alguna tecla especial o botón extra puede no responder. Vuelve a «Su efecto» si lo notas.
+  While Veletapp runs its lights, a special key or an extra button may not respond. Go back to "Its own" if you notice it.
+Bluetooth o mando
+  Bluetooth or controller
+Ratones, teclados y auriculares con receptor Lightspeed, Unifying o Bolt, con cable o por Bluetooth. De los auriculares PRO X 2 y similares, la batería y el apagado automático.
+  Mice, keyboards and headsets with a Lightspeed, Unifying or Bolt receiver, on a cable or over Bluetooth. For PRO X 2 headsets and similar, battery and automatic power-off.
+Más de cien ratones y teclados, los Virtuoso, HS80, HS70 y Void. De los modelos anteriores a 2019 solo se manejan las luces.
+  More than a hundred mice and keyboards, plus Virtuoso, HS80, HS70 and Void headsets. For models older than 2019, only the lights.
+Los demás
+  Everything else
+La batería, si el aparato se la da a Windows, y el ecualizador en cualquier auricular.
+  The battery, if the device reports it to Windows, and the equalizer on any headphones.
+Qué reconoce
+  What it recognizes
+Conéctalo y aparece solo en menos de un minuto.
+  Plug it in and it shows up by itself in under a minute.
+Elegir
+  Choose
+
+# ---- lights ----
+Ambilight
+  Ambilight
+Música
+  Music
+Ondas
+  Ripples
+Reactiva
+  Reactive
+Fuego
+  Fire
+Lluvia
+  Rain
+Ola
+  Wave
+Tornado
+  Tornado
+Respiración
+  Breathing
+Color fijo
+  Solid color
+Tecla a tecla
+  Key by key
+Estado del PC
+  PC status
+Sigue la pantalla
+  Follows the screen
+Al ritmo del sonido
+  Moves with the sound
+Desde cada tecla
+  From every key
+La tecla que pulsas
+  The key you press
+Gira sobre el centro
+  Spins around the center
+Píntalas tú
+  Paint them yourself
+Llamas
+  Flames
+Gotas que caen
+  Falling drops
+Cruza el teclado
+  Sweeps the keyboard
+Aparece y se va
+  Fades in and out
+Quieto
+  Still
+CPU, gráfica y RAM
+  CPU, graphics and RAM
+Sin luz
+  No light
+Pincel
+  Brush
+Elige un color y toca las teclas del dibujo.
+  Pick a color and click the keys in the picture.
+Rellenar
+  Fill
+Todas
+  All
+Letras
+  Letters
+Borrar todo
+  Clear all
+Rapidez
+  Response
+Velocidad
+  Speed
+Baja: cambios suaves. Alta: respuesta inmediata.
+  Low: smooth changes. High: instant response.
+Dos colores
+  Two colors
+Arcoíris
+  Rainbow
+Color
+  Color
+Primer color
+  First color
+Tono
+  Shade
+Segundo color
+  Second color
+Intensidad del color
+  Color intensity
+1 es el color tal como sale en pantalla.
+  1 is the color just as it is on the screen.
+Realzar escenas oscuras
+  Lift dark scenes
+Anillo lateral
+  Side ring
+Las luces del borde copian las teclas que tienen al lado.
+  The lights around the edge copy the keys next to them.
+Del perfil «{0}».
+  In the "{0}" profile.
+
+# ---- keys ----
+Dial a la izquierda
+  Dial to the left
+Dial a la derecha
+  Dial to the right
+Las teclas con un punto ya tienen una función propia. D1 a D4 son las teclas con pantalla: elige una para cambiar también su imagen.
+  Keys with a dot already have a job of their own. D1 to D4 are the display keys: pick one to change its picture too.
+Ninguna tecla elegida
+  No key selected
+Abrir programa, carpeta o web
+  Open a program, folder or website
+Atajo de teclado
+  Keyboard shortcut
+Escribir un texto
+  Type some text
+Multimedia
+  Media
+Macro grabada
+  Recorded macro
+Función de Windows
+  Windows function
+Cambiar el efecto
+  Change the effect
+Cambiar de perfil
+  Change profile
+Brillo de las luces
+  Light brightness
+Cambiar el sonido
+  Change the sound
+Sensibilidad del ratón
+  Mouse sensitivity
+Silenciar el micrófono
+  Mute the microphone
+Cambiar la salida de sonido
+  Change the audio output
+Volumen de un programa
+  Volume of a program
+Ejecutar un script
+  Run a script
+No hacer nada (bloquear)
+  Do nothing (block)
+El teclado reserva esta tecla y no permite cambiarla.
+  The keyboard keeps this key for itself and won't let it be changed.
+Ahora hace lo de siempre.
+  It does its usual job.
+Función propia en el perfil «{0}».
+  Has its own job in the "{0}" profile.
+Usa la función del perfil General.
+  Uses the job from the main profile.
+Al pulsar
+  When pressed
+Al mantener
+  When held
+Otra función al mantener
+  Another job when held
+Se activa tras medio segundo. La de pulsar pasa a hacerse al soltar.
+  Starts after half a second. The pressed one then happens on release.
+Guardar
+  Save
+Al mantener: {0}
+  When held: {0}
+Volver a su función normal
+  Back to its usual job
+Falta escribir qué quieres.
+  Write what you want first.
+Pulsa «Grabar» y haz la combinación, o escríbela así: Ctrl+Mayús+S.
+  Press "Record" and make the combination, or write it like this: Ctrl+Shift+S.
+Graba antes la macro.
+  Record the macro first.
+Programa, archivo o dirección web
+  Program, file or web address
+Buscar…
+  Browse…
+Programas y accesos directos|*.exe;*.lnk;*.bat|Todos los archivos|*.*
+  Programs and shortcuts|*.exe;*.lnk;*.bat|All files|*.*
+Combinación
+  Combination
+Grabar
+  Record
+Parar
+  Stop
+Texto
+  Text
+Función
+  Function
+Pulsaciones
+  Keystrokes
+Se repite tal cual, con sus pausas. Termina con «Parar».
+  Plays back just as recorded, pauses included. Finish with "Stop".
+Efecto
+  Effect
+El siguiente
+  The next one
+Perfil
+  Profile
+Archivo
+  File
+Scripts|*.py;*.ps1;*.bat;*.cmd;*.js;*.vbs|Todos los archivos|*.*
+  Scripts|*.py;*.ps1;*.bat;*.cmd;*.js;*.vbs|All files|*.*
+Python, PowerShell, .bat o Node, sin ventana. Un script puede mandar en Veletapp: Veletapp.exe --orden efecto Fuego
+  Python, PowerShell, .bat or Node, with no window. A script can control Veletapp: Veletapp.exe --orden efecto Fuego
+O una lista
+  Or a playlist
+Pega el enlace de «Compartir» de una lista o un álbum.
+  Paste the "Share" link of a playlist or an album.
+Antes hay que grabar la tecla en Discord, una sola vez: está en Conexiones.
+  The key has to be recorded in Discord first, just once: see Connections.
+Escena: {0}
+  Scene: {0}
+Silenciar: {0}
+  Mute: {0}
+Conecta OBS en «Conexiones» para ver también tus escenas.
+  Connect OBS in "Connections" to see your scenes too.
+Salida
+  Output
+La siguiente de la lista
+  The next one in the list
+Programa
+  Program
+Qué hace
+  What it does
+Subir
+  Up
+Bajar
+  Down
+Silenciar
+  Mute
+Apagar y reiniciar son inmediatos: van mejor en «Al mantener», para no hacerlo sin querer.
+  Shutting down and restarting are immediate: they are safer under "When held", so they don't happen by accident.
+Automático
+  Automatic
+Sensibilidad
+  Sensitivity
+Siguiente nivel
+  Next step
+Subir un nivel
+  One step up
+Bajar un nivel
+  One step down
+Precisión mientras se mantiene
+  Precision while held
+Los niveles se eligen en la página Ratón.
+  The steps are set on the Mouse page.
+Sin grabar
+  Not recorded
+{0} teclas, {1} s
+  {0} keys, {1} s
+Reproducir / pausa
+  Play / pause
+Siguiente
+  Next
+Anterior
+  Previous
+Detener
+  Stop
+Subir volumen
+  Volume up
+Bajar volumen
+  Volume down
+Calculadora
+  Calculator
+Apagar el PC
+  Shut down the PC
+Reiniciar el PC
+  Restart the PC
+Suspender el PC
+  Put the PC to sleep
+Hibernar el PC
+  Hibernate the PC
+Cerrar la sesión
+  Sign out
+Bloquear el PC
+  Lock the PC
+Apagar la pantalla
+  Turn off the screen
+Mostrar el escritorio
+  Show the desktop
+Administrador de tareas
+  Task Manager
+Recortar la pantalla
+  Snip the screen
+Explorador de archivos
+  File Explorer
+Silenciar el micrófono (Windows)
+  Mute the microphone (Windows)
+Grabar / parar
+  Record / stop
+Pausar la grabación
+  Pause recording
+Emitir / parar
+  Stream / stop
+Cámara virtual
+  Virtual camera
+Guardar la repetición
+  Save the replay
+Activar repeticiones
+  Turn replays on
+Subir su volumen
+  Turn it up
+Bajar su volumen
+  Turn it down
+Silenciarlo
+  Mute it
+Abrirlo o mostrarlo
+  Open or show it
+Ensordecer
+  Deafen
+Pulsar para hablar
+  Push to talk
+Desconectarse
+  Disconnect
+Compartir pantalla
+  Share screen
+Superposición
+  Overlay
+Tecla con pantalla {0}
+  Display key {0}
+Dial: girar a la izquierda
+  Dial: turn left
+Dial: girar a la derecha
+  Dial: turn right
+Numérico {0}
+  Numpad {0}
+Tecla {0}
+  Key {0}
+Imprimir pantalla
+  Print Screen
+Bloq Despl
+  Scroll Lock
+Pausa
+  Pause
+Insertar
+  Insert
+RePág
+  Page Up
+AvPág
+  Page Down
+Suprimir
+  Delete
+Fin
+  End
+Retroceso
+  Backspace
+Tabulador
+  Tab
+Intro
+  Enter
+Espacio
+  Space
+Bloq Mayús
+  Caps Lock
+Bloq Num
+  Num Lock
+Mayús izquierda
+  Left Shift
+Mayús derecha
+  Right Shift
+Ctrl izquierda
+  Left Ctrl
+Ctrl derecha
+  Right Ctrl
+Windows izquierda
+  Left Windows
+Windows derecha
+  Right Windows
+Flecha arriba
+  Up arrow
+Flecha abajo
+  Down arrow
+Flecha izquierda
+  Left arrow
+Flecha derecha
+  Right arrow
+
+# ---- what is written on the drawn keys ----
+tecla:Impr
+  Prt
+tecla:Despl
+  Scr
+tecla:Pausa
+  Pause
+tecla:Inicio
+  Home
+tecla:Fin
+  End
+tecla:RePág
+  PgUp
+tecla:AvPág
+  PgDn
+tecla:Supr
+  Del
+tecla:Intro
+  Enter
+tecla:Mayús
+  Caps
+tecla:Bloq
+  Num
+
+# ---- profiles ----
+Cambiar solo según el programa
+  Switch by itself with the program
+Al volver al escritorio regresa el perfil General o el que hayas activado a mano.
+  Back on the desktop, the main profile returns, or the one you turned on yourself.
+Nombre
+  Name
+Programas que lo activan
+  Programs that turn it on
+Nombre del .exe sin la extensión, separados por comas.
+  Name of the .exe without the extension, separated by commas.
+Añadir uno que está abierto
+  Add one that is open
+Automático reconoce unos 200 juegos y programas por su nombre.
+  Automatic recognizes about 200 games and programs by name.
+La habitual
+  The usual one
+Frecuencia del ratón
+  Mouse polling rate
+Activar
+  Turn on
+Editar sus luces
+  Edit its lights
+Guardar en un archivo…
+  Save to a file…
+Perfil de Veletapp|*.veletapp
+  Veletapp profile|*.veletapp
+Borrar
+  Delete
+¿Borrar el perfil «{0}» con sus luces y teclas?
+  Delete the "{0}" profile with its lights and keys?
+Activo ahora. {0}
+  On now. {0}
+{0}, {1} teclas propias
+  {0}, {1} keys of its own
+Importar
+  Import
+Traer los perfiles de K2
+  Bring in K2 profiles
+Sus teclas y macros, incluidas las que K2 trajo de Base Camp.
+  Its keys and macros, including those K2 brought from Base Camp.
+Abrir un perfil guardado
+  Open a saved profile
+Elegir archivo…
+  Choose a file…
+No es un perfil válido: {0}
+  Not a valid profile: {0}
+no es un perfil de Veletapp
+  it isn't a Veletapp profile
+Nuevo perfil
+  New profile
+Perfil {0}
+  Profile {0}
+No encuentro los datos de K2 en este usuario.
+  Can't find K2's data for this user.
+K2 no tiene teclas que se puedan traer.
+  K2 has no keys that can be brought in.
+{0} perfiles y {1} teclas importadas.
+  {0} profiles and {1} keys imported.
+{0}\n\nSin equivalente aquí: {1}
+  {0}\n\nWith no equivalent here: {1}
+No se ha podido leer: {0}
+  Couldn't read it: {0}
+
+# ---- lamps ----
+Las lámparas siguen al teclado
+  Lamps follow the keyboard
+Con el efecto Ambilight, toman los colores de la pantalla.
+  With the Ambilight effect, they take the colors of the screen.
+Buscando…
+  Searching…
+Buscar lámparas
+  Find lamps
+{0} · {1}
+  {0}, {1}
+Antes de buscar
+  Before searching
+Philips Hue: pulsa el botón del puente la primera vez.\nXiaomi: solo las Yeelight, con «Control por LAN» activado en la app Yeelight.\nGovee: activa «Control por LAN» en los ajustes de la lámpara en su app (no todos los modelos lo tienen).\nSi Windows pregunta por el cortafuegos, permite las redes privadas.
+  Philips Hue: press the bridge's button the first time.\nXiaomi: only Yeelight lamps, with "LAN Control" turned on in the Yeelight app.\nGovee: turn on "LAN Control" in the lamp's settings in its app (not every model has it).\nIf Windows asks about the firewall, allow private networks.
+Buscando lámparas…
+  Looking for lamps…
+No he encontrado ninguna. Revisa que el «control por LAN» esté activado en la app de la lámpara.
+  None found. Check that "LAN control" is turned on in the lamp's app.
+Encontradas {0}, nuevas {1}.
+  Found {0}, {1} new.
+He encontrado tu puente Hue. Pulsa su botón redondo y, antes de 30 segundos, vuelve a buscar.
+  Found your Hue bridge. Press its round button and search again within 30 seconds.
+El puente Hue ya no reconoce a Veletapp. Pulsa su botón y vuelve a buscar.
+  The Hue bridge no longer recognizes Veletapp. Press its button and search again.
+no contesta
+  not answering
+ha contestado otro equipo
+  another device answered
+
+# ---- connections ----
+Permitir la conexión
+  Allow the connection
+Solo desde este PC y con una clave propia.
+  Only from this PC and with a key of its own.
+Volver a instalar el plugin
+  Reinstall the plugin
+Instalar el plugin
+  Install the plugin
+Plugin instalado. Cierra el programa Stream Deck desde su icono junto al reloj y vuelve a abrirlo: aparecerá la categoría Veletapp.
+  Plugin installed. Close the Stream Deck program from its icon next to the clock and open it again: the Veletapp category will appear.
+No se ha podido instalar: {0}
+  Couldn't install it: {0}
+Teclas para efectos, perfiles, brillo, baterías y estado del PC.
+  Keys for effects, profiles, brightness, batteries and PC status.
+Conectar con OBS
+  Connect to OBS
+En OBS: Herramientas → Ajustes del servidor WebSocket → Habilitar.
+  In OBS: Tools → WebSocket Server Settings → Enable.
+Contraseña del servidor
+  Server password
+Guardada, cifrada para tu usuario de Windows. Escribe otra para cambiarla.
+  Saved, encrypted for your Windows user. Type another one to change it.
+La muestra OBS en esa misma ventana. Se guarda cifrada.
+  OBS shows it in that same window. It is stored encrypted.
+Puerto
+  Port
+Desactivado
+  Off
+La contraseña no es correcta
+  The password is wrong
+OBS no contesta. Ábrelo y activa su servidor WebSocket.
+  OBS isn't answering. Open it and turn on its WebSocket server.
+{0} · grabando
+  {0}, recording
+{0} · en directo
+  {0}, live
+{0} · grabando · en directo
+  {0}, recording, live
+En Discord: Ajustes de usuario → Atajos de teclado → Añadir un atajo. Elige la acción, pulsa «Grabar atajo», vuelve aquí y pulsa «Enviar». Tienes 4 segundos para volver a Discord. Es una sola vez por función.
+  In Discord: User Settings → Keybinds → Add a Keybind. Choose the action, click "Record Keybind", come back here and press "Send". You have 4 seconds to go back to Discord. Just once for each function.
+Enviar
+  Send
+Vuelve a Discord y deja el atajo grabando…
+  Go back to Discord and leave the keybind recording…
+Enviada la tecla {0} para «{1}».
+  Sent key {0} for "{1}".
+Usar OpenRGB
+  Use OpenRGB
+Es opcional: ventiladores, RAM y gráfica no tienen un control directo seguro, así que para ellos hace falta ese programa gratuito.
+  Optional: there is no safe direct way to control fans, RAM and graphics cards, so they need that free program.
+Ventiladores, RAM y gráfica
+  Fans, RAM and graphics card
+No encuentro el programa Stream Deck de Elgato en este PC.
+  Can't find Elgato's Stream Deck program on this PC.
+Problema: {0}
+  Problem: {0}
+Conectado.
+  Connected.
+Plugin instalado, sin conectar todavía.
+  Plugin installed, not connected yet.
+Plugin sin instalar.
+  Plugin not installed.
+{0} luces
+  {0} lights
+Se ha perdido la conexión con OpenRGB; reintentando…
+  Lost the connection to OpenRGB; trying again…
+No encuentro OpenRGB. Ábrelo y activa su servidor SDK.
+  Can't find OpenRGB. Open it and turn on its SDK server.
+Conectado: 1 dispositivo
+  Connected: 1 device
+Conectado: {0} dispositivos
+  Connected: {0} devices
+
+# ---- settings ----
+Idioma
+  Language
+El de Windows
+  Same as Windows
+Abrir al iniciar Windows
+  Open when Windows starts
+Empezar escondida junto al reloj
+  Start hidden next to the clock
+Solo cuando la abre Windows.
+  Only when Windows opens it.
+Teclado numérico
+  Numpad
+A la derecha
+  On the right
+A la izquierda
+  On the left
+Luces de Bloq Mayús y Bloq Num
+  Caps Lock and Num Lock lights
+Tecla Windows
+  Windows key
+Mayús + Tab
+  Shift + Tab
+Modo juego
+  Game mode
+Lo que bloquea el teclado con el modo juego puesto. Se activa con Fn + Pausa.
+  What the keyboard blocks in game mode. Turn it on with Fn + Pause.
+Cerrar K2 y Base Camp
+  Close K2 and Base Camp
+Cerrar ahora
+  Close now
+Hasta el próximo reinicio.
+  Until the next restart.
+Servicio de Base Camp
+  Base Camp service
+Que no arranque solo
+  Don't start by itself
+Dejarlo como estaba
+  Leave it as it was
+No desinstala nada. Windows pide permiso.
+  Uninstalls nothing. Windows asks for permission.
+Reiniciar
+  Restart
+Como desenchufarlo un momento.
+  Like unplugging it for a moment.
+Valores de fábrica
+  Factory settings
+Restablecer…
+  Reset…
+Se borran del teclado las imágenes, los perfiles y los ajustes que guardó Base Camp o K2. Los de Veletapp se conservan. No se puede deshacer.\n\n¿Restablecerlo?
+  This erases from the keyboard the pictures, profiles and settings stored by Base Camp or K2. Veletapp's are kept. It can't be undone.\n\nReset it?
+Teclado restablecido.
+  Keyboard reset.
+El teclado no lo ha confirmado.
+  The keyboard didn't confirm it.
+Si el teclado no obedece
+  If the keyboard won't respond
+Apagar las luces con la pantalla
+  Turn the lights off with the screen
+También al bloquear Windows.
+  Also when Windows is locked.
+Apagarlas si no hay nadie
+  Turn them off when nobody is there
+Nunca
+  Never
+5 minutos
+  5 minutes
+10 minutos
+  10 minutes
+15 minutos
+  15 minutes
+30 minutos
+  30 minutes
+1 hora
+  1 hour
+Cuenta el ratón y el teclado, pero no el mando.
+  Counts the mouse and keyboard, but not a controller.
+Avisar si la gráfica se calienta
+  Warn if the graphics card gets hot
+La fila F1-F12 parpadea en rojo sobre cualquier efecto.
+  The F1-F12 row flashes red over any effect.
+A partir de
+  From
+Temperatura
+  Temperature
+Informe para pedir ayuda
+  Report to ask for help
+Copiar
+  Copy
+Copiado. No lleva tu nombre, los programas que usas ni los nombres de tus dispositivos Bluetooth.
+  Copied. It leaves out your name, the programs you use and the names of your Bluetooth devices.
+No se ha podido copiar: {0}
+  Couldn't copy it: {0}
+Los aparatos que reconoce y el registro de hoy, sin datos personales.
+  The devices it recognizes and today's log, without personal data.
+Página del proyecto
+  Project page
+Abrir GitHub
+  Open GitHub
+Versiones nuevas, dudas y fallos.
+  New versions, questions and bugs.
+Carpeta de datos
+  Data folder
+Abrir
+  Open
+Tus ajustes, imágenes y registro. Cópiala para llevártelos a otro PC.
+  Your settings, pictures and log. Copy it to take them to another PC.
+Ayuda
+  Help
+Ahora mismo: {0} °C
+  Right now: {0} °C
+Sin datos: {0}
+  No data: {0}
+la gráfica no da datos
+  the graphics card gives no data
+no hay gráfica NVIDIA
+  there is no NVIDIA graphics card
+esperando
+  waiting
+
+# ---- dial ----
+Reloj
+  Clock
+Poner en hora
+  Keep the time right
+Esfera
+  Face
+Digital
+  Digital
+Analógica
+  Analog
+Formato
+  Format
+24 horas
+  24 hours
+12 horas
+  12 hours
+Volumen
+  Volume
+Pulsaciones por minuto
+  Keystrokes per minute
+Personalizado
+  Custom
+Los perfiles internos del teclado
+  The keyboard's own profiles
+Los efectos internos del teclado
+  The keyboard's own effects
+Procesador, gráfica, disco, red y memoria
+  Processor, graphics card, disk, network and memory
+Girar el dial hace lo que elijas en Teclas
+  Turning the dial does what you choose in Keys
+Menús del dial
+  Dial menus
+Color de los menús
+  Menu color
+Brillo de las pantallas
+  Display brightness
+Del dial y de D1 a D4.
+  For the dial and D1 to D4.
+Protector de pantalla
+  Screen saver
+Muestra
+  Shows
+Aparece tras
+  Appears after
+Se apaga tras
+  Turns off after
+Pantalla
+  Screen
+15 segundos
+  15 seconds
+30 segundos
+  30 seconds
+1 minuto
+  1 minute
+2 minutos
+  2 minutes
+{0} segundos
+  {0} seconds
+Tu imagen
+  Your picture
+Cronómetro
+  Stopwatch
+Temporizador
+  Timer
+Procesador
+  Processor
+Disco
+  Disk
+Red
+  Network
+Memoria
+  Memory
+Gira y pulsa el dial para moverte por los menús. En «Personalizado», cada giro ejecuta la acción que le pongas.
+  Turn and press the dial to move through the menus. In "Custom", each turn runs the action you give it.
+Tarda alrededor de un minuto. No desenchufes el teclado mientras tanto.
+  Takes about a minute. Don't unplug the keyboard meanwhile.
+Tarda unos 20 segundos. Las luces se paran mientras se guarda.
+  Takes about 20 seconds. The lights stop while it saves.
+Elegir imagen…
+  Choose a picture…
+Imágenes|*.png;*.jpg;*.jpeg;*.bmp;*.gif
+  Pictures|*.png;*.jpg;*.jpeg;*.bmp;*.gif
+Guardando en el teclado… {0} %
+  Saving to the keyboard… {0} %
+Guardada.
+  Saved.
+No se ha podido guardar: {0}
+  Couldn't save it: {0}
+el teclado no está conectado
+  the keyboard isn't connected
+no encuentro el teclado
+  can't find the keyboard
+Windows no deja abrir el teclado
+  Windows won't let the keyboard be opened
+el teclado no acepta el envío ({0})
+  the keyboard refused the data ({0})
+el teclado no ha aceptado la imagen
+  the keyboard didn't accept the picture
+el teclado ha dejado de responder a mitad de la imagen
+  the keyboard stopped responding halfway through the picture
+Imagen del dial
+  Dial picture
+Imagen de D{0}
+  D{0} picture
+
+# ---- mouse ----
+Muévelo un poco para despertarlo. Reconoce los de Logitech y los de Corsair desde 2019.
+  Move it a little to wake it up. Recognizes Logitech mice, and Corsair ones since 2019.
+Veletapp controla el ratón
+  Veletapp controls the mouse
+Si no, usa los ajustes guardados en su memoria.
+  If not, it uses the settings stored in its memory.
+Ahora mismo
+  Right now
+El perfil «{0}» usa sus propios {1} DPI.
+  The "{0}" profile uses its own {1} DPI.
+Nivel {0}
+  Step {0}
+Usar
+  Use
+Número de niveles
+  Number of steps
+Precisión
+  Precision
+Mientras mantienes pulsado un botón con esa función.
+  While you hold a button with that function.
+Sensor
+  Sensor
+Frecuencia
+  Polling rate
+Más alta: más fluidez y más consumo de batería y procesador.
+  Higher: smoother, and uses more battery and processor.
+Altura de despegue
+  Lift-off distance
+Baja
+  Low
+Media
+  Medium
+Alta
+  High
+A qué altura deja de moverse el puntero al levantar el ratón.
+  How high the mouse is lifted before the pointer stops moving.
+Leer
+  Read
+Guardar mis niveles
+  Save my steps
+Se guardarán en el ratón {0} DPI en lugar de lo que tiene dentro. Hay una copia en la carpeta de datos.\n\n¿Guardarlo?
+  {0} DPI will be stored in the mouse instead of what it has now. There is a copy in the data folder.\n\nSave it?
+Se guardarán en el ratón {0} DPI y {1} Hz en lugar de lo que tiene dentro. Hay una copia en la carpeta de datos.\n\n¿Guardarlo?
+  {0} DPI and {1} Hz will be stored in the mouse instead of what it has now. There is a copy in the data folder.\n\nSave it?
+Perfil dentro del ratón
+  Profile inside the mouse
+Para llevarte tus niveles a otro PC sin instalar nada.
+  To take your steps to another PC without installing anything.
+El ratón no contesta.
+  The mouse isn't answering.
+Guardado dentro: {0} DPI.
+  Stored inside: {0} DPI.
+Este modelo guarda sus datos con un formato que Veletapp aún no conoce. He sacado una copia y no se toca nada.
+  This model stores its data in a format Veletapp doesn't know yet. A copy was made and nothing is touched.
+No he podido leer la memoria.
+  Couldn't read the memory.
+No se ha podido guardar. El ratón conserva lo que tenía.
+  Couldn't save it. The mouse keeps what it had.
+No se ha podido guardar. Tienes la copia en la carpeta de datos.
+  Couldn't save it. The copy is in the data folder.
+Botones
+  Buttons
+Perfil «{0}». Funciona mientras Veletapp está abierta; el clic izquierdo y el derecho no se tocan.
+  "{0}" profile. Works while Veletapp is open; left and right click are left alone.
+Normal
+  Normal
+Bloqueado
+  Blocked
+Rueda (pulsar)
+  Wheel (press)
+Lateral trasero
+  Rear side button
+Lateral delantero
+  Front side button
+Rueda hacia la izquierda
+  Wheel left
+Rueda hacia la derecha
+  Wheel right
+
+# ---- headphones ----
+Enciéndelos. Los de Logitech y Corsair muestran aquí su batería y sus ajustes; el ecualizador funciona con cualquiera.
+  Turn them on. Logitech and Corsair ones show their battery and settings here; the equalizer works with any.
+Oír tu propia voz
+  Hear your own voice
+Apagarse sin sonido
+  Turn off without sound
+Brillo de sus luces
+  Brightness of its lights
+A 0 % la batería dura más.
+  At 0 % the battery lasts longer.
+Su efecto, como el teclado o un color.
+  Its own effect, like the keyboard, or one color.
+Batería {0}
+  Battery {0}
+Apagado o en reposo. Último dato: {0}.
+  Off or asleep. Last reading: {0}.
+Para ecualizar cualquier auricular, Veletapp usa Equalizer APO, gratuito y de código abierto. Se instala una vez, no tienes que abrirlo nunca y no añade retardo.\n\n1. Descárgalo e instálalo.\n2. Cuando pregunte por los dispositivos, marca todos tus auriculares.\n3. Reinicia el PC. Veletapp hará el resto.
+  To equalize any headphones, Veletapp uses Equalizer APO, which is free and open source. You install it once, never have to open it, and it adds no delay.\n\n1. Download and install it.\n2. When it asks about devices, tick all your headphones.\n3. Restart the PC. Veletapp does the rest.
+Abrir la página oficial
+  Open the official page
+Falta una pieza para el ecualizador
+  The equalizer needs one more piece
+Ecualizador
+  Equalizer
+Elegir según el juego
+  Choose by game
+Cambia solo al pasar de un programa a otro.
+  Changes by itself when you switch programs.
+Para lo demás
+  For everything else
+Altavoces: como si sonara delante de ti. Amplio: más separación.
+  Speakers: as if it came from in front of you. Wide: more separation.
+Altavoces
+  Speakers
+Amplio
+  Wide
+Envolvente de Windows
+  Windows surround
+Abrir ajustes
+  Open settings
+7.1 virtual con Windows Sonic: Propiedades del dispositivo → Audio espacial. No lo combines con «Altavoces».
+  Virtual 7.1 with Windows Sonic: Device properties → Spatial audio. Don't combine it with "Speakers".
+Intensidad
+  Strength
+{0}. No se puede guardar: {1}
+  {0}. Can't be saved: {1}
+no hay ninguno marcado como auriculares
+  none is marked as headphones
+Elegido a mano
+  Chosen by hand
+Por el perfil activo
+  From the active profile
+Por {0}
+  Because of {0}
+El habitual
+  The usual one
+Mueve las bandas a tu gusto
+  Move the bands as you like
+Todas las salidas del PC
+  All of the PC's outputs
+Otras {0} salidas del PC
+  {0} other outputs on this PC
+Ocultar
+  Hide
+Mostrar
+  Show
+Altavoces, pantallas y salidas que no parecen auriculares.
+  Speakers, screens and outputs that don't look like headphones.
+{0}. Falta marcarlo en Equalizer APO
+  {0}. Still has to be ticked in Equalizer APO
+Activarlo en unos auriculares nuevos
+  Turn it on for new headphones
+Elegir dispositivos
+  Choose devices
+Solo una vez por cada uno: márcalo en la ventana que se abre y reinicia si lo pide.
+  Just once for each: tick it in the window that opens, and restart if asked.
+Dónde se aplica
+  Where it applies
+Cualquier auricular entra solo, por cable, USB o Bluetooth. Si Veletapp confunde alguno, cámbialo aquí.
+  Any headphones are picked up by themselves, on a cable, USB or Bluetooth. If Veletapp gets one wrong, change it here.
+Micrófono
+  Microphone
+Silenciado
+  Muted
+Nivel
+  Level
+Sonido de tu voz
+  Sound of your voice
+Necesita Equalizer APO, con el micrófono de los auriculares marcado en su instalador.
+  Needs Equalizer APO, with the headset's microphone ticked in its installer.
+Refuerzo
+  Boost
+Sin cambios
+  Unchanged
+Voz clara
+  Clear voice
+Locutor
+  Broadcaster
+Quitar zumbidos y golpes
+  Remove hum and thumps
+Suavizar las eses
+  Soften the esses
+{0} hercios
+  {0} hertz
+Partir de
+  Start from
+Mis bandas
+  My bands
+Neutro
+  Neutral
+Sin cambios, solo la corrección de los auriculares
+  Unchanged, only the headphones' correction
+FPS competitivo
+  Competitive FPS
+Pasos y recargas por delante de explosiones
+  Footsteps and reloads ahead of explosions
+FPS de campaña
+  Campaign FPS
+Disparos con cuerpo sin perder los pasos
+  Full-bodied shots without losing footsteps
+Battle royale
+  Battle royale
+Pasos, vehículos y disparos lejanos
+  Footsteps, vehicles and distant shots
+Sigilo
+  Stealth
+Detalles pequeños más presentes
+  Small details brought forward
+Acción y aventura
+  Action and adventure
+Impacto y ambiente
+  Impact and atmosphere
+ARPG y hack and slash
+  ARPG and hack and slash
+Golpes, hechizos y botín
+  Hits, spells and loot
+Música y diálogos
+  Music and dialogue
+RTS y estrategia
+  RTS and strategy
+Voces y alertas claras durante horas
+  Clear voices and alerts for hours
+Habilidades y avisos
+  Abilities and callouts
+Equilibrado, con las voces delante
+  Balanced, with voices in front
+Terror
+  Horror
+Susurros y crujidos, graves con peso
+  Whispers and creaks, weighty bass
+Carreras
+  Racing
+Motor y neumáticos
+  Engine and tires
+Simulación y vuelo
+  Simulation and flight
+Motores y radio
+  Engines and radio
+Deportes
+  Sports
+Estadio y comentaristas
+  Stadium and commentators
+Lucha
+  Fighting
+Golpes secos
+  Sharp hits
+Supervivencia y mundo abierto
+  Survival and open world
+Entorno y amenazas
+  Surroundings and threats
+Plataformas e indie
+  Platformers and indie
+Alegre y ligero
+  Bright and light
+Juegos musicales
+  Rhythm games
+Ritmo y brillo
+  Beat and sparkle
+Cine y series
+  Films and series
+Diálogos claros y graves de sala
+  Clear dialogue and theater bass
+Graves y agudos algo realzados
+  Bass and treble slightly raised
+Voz y pódcast
+  Voice and podcasts
+Llamadas, Discord, pódcast
+  Calls, Discord, podcasts
+Noche
+  Night
+Sin golpes de graves ni agudos molestos
+  No booming bass or harsh treble
+
+# ---- batteries ----
+Mostrar junto al reloj
+  Show next to the clock
+{0} junto al reloj
+  {0} next to the clock
+Solo indica el nivel aproximado
+  Only reports a rough level
+Apagado o en reposo
+  Off or asleep
+Ahora mismo no contesta ninguno. El ratón y los auriculares se duermen solos: aparecen en cuanto los usas.
+  Nothing is answering right now. The mouse and headset go to sleep by themselves: they show up as soon as you use them.
+Conectados
+  Connected
+El interruptor de cada uno decide si tiene icono junto al reloj.
+  Each switch decides whether it has an icon next to the clock.
+Olvidar
+  Forget
+Conectado, pero no informa de su batería
+  Connected, but doesn't report its battery
+Aparecerá al conectarlo, si informa de su batería
+  Will appear when connected, if it reports its battery
+Los vinculados y los que ya has usado alguna vez, con su última batería. Suben arriba al encenderlos.
+  Paired devices and those you have used before, with their last reading. They move up when you turn them on.
+Junto al reloj
+  Next to the clock
+Un icono por batería junto al reloj
+  An icon for each battery next to the clock
+Windows puede esconderlos tras la flecha ^; arrástralos al lado del reloj para verlos siempre.
+  Windows may hide them behind the ^ arrow; drag them next to the clock to always see them.
+Mostrar el número en el icono
+  Show the number on the icon
+Si no, el dibujo del aparato se va vaciando.
+  If not, the drawing of the device empties.
+Avisar de batería baja
+  Warn about low battery
+Mandos de PlayStation por Bluetooth
+  PlayStation controllers over Bluetooth
+Tienes uno conectado que no dice su batería: actívalo para verla. {0}
+  You have one connected that doesn't report its battery: turn this on to see it. {0}
+Les pide sus datos completos. Algún juego antiguo puede no reconocer el mando hasta que lo vuelvas a conectar.
+  Asks them for their full data. Some older games may not recognize the controller until you reconnect it.
+Volver a mirar
+  Look again
+Actualizar
+  Refresh
+Los dispositivos nuevos entran solos en unos segundos.
+  New devices show up by themselves in a few seconds.
+Mandos y Bluetooth
+  Controllers and Bluetooth
+Aparecen los que dan su batería a Windows. Algunos aparatos Bluetooth no lo hacen, y los que usan receptor propio necesitan soporte específico.
+  Those that report their battery to Windows appear here. Some Bluetooth devices don't, and those with their own receiver need specific support.
+vacía
+  empty
+baja
+  low
+media
+  medium
+llena
+  full
+{0}: apagado o en reposo (último dato: {1})
+  {0}: off or asleep (last reading: {1})
+{0}: batería {1}, cargando
+  {0}: battery {1}, charging
+{0}: batería {1}
+  {0}: battery {1}
+{0}, cargando
+  {0}, charging
+Mando Pro de Switch
+  Switch Pro Controller
+Mando Xbox
+  Xbox controller
+Mando Xbox {0}
+  Xbox controller {0}
+Auriculares Logitech
+  Logitech headset
+
+# ---- next to the clock ----
+Batería baja
+  Low battery
+Auriculares nuevos
+  New headphones
+{0}: márcalos una vez en Equalizer APO para que tengan ecualizador. Está en Veletapp → Auriculares.
+  {0}: tick them once in Equalizer APO to give them an equalizer. It's in Veletapp → Headphones.
+Abrir Veletapp
+  Open Veletapp
+Salir
+  Quit
+
+# ---- 0.7 ----
+El Everest Max no contesta. Desenchúfalo unos segundos.
+  The Everest Max isn't answering. Unplug it for a few seconds.
+Ningún aparato encendido
+  Nothing is switched on
+Enciende o conecta uno y aparecerá aquí.
+  Turn on or connect a device and it will show up here.
+el puerto {0} está ocupado
+  port {0} is in use
+Cascos con micrófono
+  Headset with microphone
+Cascos
+  Over-ear headphones
+De botón
+  Earbuds
+De botón, alargados
+  Earbuds with a stem
+De botón, blancos con patilla
+  White earbuds with a stem
+De cable
+  Wired earphones
+Otro mando
+  Another controller
+Dibujo
+  Drawing
+Tipo de aparato
+  Kind of device
+
+# ---- 0.8 ----
+Corregir cada auricular
+  Correct each pair of headphones
+Compensa los picos y huecos medidos de tu modelo. Abajo ves cuál se usa.
+  Evens out the measured peaks and dips of your model. You can see which one is used below.
+Corrección por modelo
+  Correction by model
+Miles de auriculares medidos por el proyecto AutoEq, de código abierto.
+  Thousands of headphones measured by the open-source AutoEq project.
+{0}, medido por {1}
+  {0}, measured by {1}
+{0}, medido por {1}. Descargando…
+  {0}, measured by {1}. Downloading…
+{0}, por {1}
+  {0}, by {1}
+Sin corrección
+  No correction
+Sin lista de modelos todavía
+  No list of models yet
+Elige cuál de ellos es: su nombre no lo dice
+  Choose which one it is: its name doesn't say
+Nadie ha publicado su medición, o Windows no dice el modelo
+  Nobody has published its measurement, or Windows doesn't say the model
+Elegir modelo
+  Choose model
+Cambiar
+  Change
+Busca tu modelo
+  Search for your model
+Por ejemplo: Cloud II, WH-1000XM5, AirPods Pro 2.
+  For example: Cloud II, WH-1000XM5, AirPods Pro 2.
+Ninguno con ese nombre.
+  None with that name.
+Conecta unos auriculares.
+  Connect some headphones.
+Firmware nuevo
+  New firmware
+{0}: {1}, tienes el {2}. Está en Veletapp → Todos los aparatos.
+  {0}: {1}, you have {2}. See Veletapp → All devices.
+{0}. Hay uno nuevo: {1}
+  {0}. There is a new one: {1}
+{0}, al día
+  {0}, up to date
+{0}. Su fabricante no publica cuál es el último
+  {0}. Its maker doesn't publish which is the latest
+Receptor {0}
+  Receiver {0}
+Comprobar con su programa
+  Check with its program
+Su firmware se actualiza solo cerca de tu iPhone, mientras se cargan.
+  Their firmware updates by itself near your iPhone, while they charge.
+Su firmware se actualiza con la app Accesorios de Xbox, de la tienda de Windows.
+  Its firmware is updated with the Xbox Accessories app, from the Windows store.
+Su firmware se actualiza con la app PlayStation Accessories o en la consola.
+  Its firmware is updated with the PlayStation Accessories app or on the console.
+Su firmware se actualiza desde la consola Switch.
+  Its firmware is updated from the Switch console.
+Su firmware se actualiza con la app del fabricante en el móvil.
+  Its firmware is updated with the maker's app on your phone.
+Consultar internet
+  Check the internet
+Mirar ahora
+  Check now
+Una vez al día, si hay firmware nuevo para tus aparatos, y las mediciones de tus auriculares. No envía datos tuyos.
+  Once a day, whether there is new firmware for your devices, and your headphones' measurements. Sends nothing about you.
+Sin programas
+  No programs
+{0} y {1} más
+  {0} and {1} more
+Editar
+  Edit
+Crear todos
+  Create all
+Crear por tipo de juego
+  Create by kind of game
+Cada uno trae su sonido, la frecuencia del ratón y sus juegos ya puestos. Tu sensibilidad no se toca.
+  Each brings its sound, mouse polling rate and games already set. Your sensitivity is left alone.
+Resaltar sus teclas
+  Highlight its keys
+Pinta las teclas que usa cada tipo de juego. Si no, siguen tus luces.
+  Paints the keys each kind of game uses. If not, your lights stay.
+Pasos por delante, ratón al máximo
+  Footsteps in front, mouse at its fastest
+Disparos con cuerpo
+  Full-bodied shots
+Pasos y disparos lejanos
+  Footsteps and distant shots
+Rol (RPG)
+  Role-playing (RPG)
+Música y diálogos, ratón en ahorro
+  Music and dialogue, mouse saving battery
+Estrategia
+  Strategy
+Voces y alertas claras
+  Clear voices and alerts
+Voces delante
+  Voices in front
+Susurros y crujidos
+  Whispers and creaks
+Diálogos claros, ratón en ahorro
+  Clear dialogue, mouse saving battery
+Traer de internet
+  Bring from the internet
+Enlace del perfil
+  Link to the profile
+Traer
+  Bring
+Un archivo .veletapp de GitHub, Gist o cualquier web.
+  A .veletapp file from GitHub, Gist or any website.
+Descargando…
+  Downloading…
+No se ha podido traer: {0}
+  Couldn't bring it: {0}
+la dirección no empieza por https://
+  the address doesn't start with https://
+la web contesta {0}
+  the site answers {0}
+es demasiado grande
+  it is too big
+Perfiles compartidos
+  Shared profiles
+Ver
+  See
+Los que ha subido la gente, primero los de tus aparatos.
+  Uploaded by people, those for your devices first.
+«{0}» trae {1} teclas o botones que abren programas, escriben o pulsan teclas solos. Acéptalos solo si te fías de quien lo hizo.\n\n¿Los dejo?
+  "{0}" comes with {1} keys or buttons that open programs, type or press keys by themselves. Accept them only if you trust who made it.\n\nKeep them?
+
+# ---- 0.9 ----
+En la habitación
+  Around the room
+Detrás del monitor
+  Behind the monitor
+Encima
+  Above
+Debajo
+  Below
+Tira en el borde
+  Strip on the edge
+Dónde está
+  Where it is
+Probar
+  Test
+Mirando a la pantalla. «Probar» enciende el principio en verde y el final en rojo.
+  Looking at the screen. "Test" lights its beginning green and its end red.
+Mirando a la pantalla. «Probar» la hace parpadear en verde y azul.
+  Looking at the screen. "Test" makes it blink green and blue.
+Arrastra el punto verde a donde empieza la tira, en su cable, y el rojo a donde termina.
+  Drag the green dot to where the strip begins, at its cable, and the red one to where it ends.
+Sentido
+  Direction
+Cambiar el sentido
+  Change direction
+Si va del verde al rojo por el lado que no es.
+  If it goes from green to red the wrong way round.
+Colocación habitual
+  Usual placement
+Los cuatro lados
+  All four sides
+Lados y arriba
+  Sides and top
+Solo arriba
+  Only the top
+Lados y abajo
+  Sides and bottom
+Tramos de color
+  Color sections
+Cuántos colores distintos muestra a la vez. Si no lo sabes, prueba con 10; con 1, toda la tira va igual.
+  How many different colors it shows at once. If you don't know, try 10; with 1, the whole strip is the same.
+Muestra {0} colores a la vez.
+  Shows {0} colors at once.
+Este modelo muestra un solo color a la vez: el promedio de su recorrido.
+  This model shows a single color at a time: the average along its path.
+Quitar de la lista
+  Remove from the list
+Dirección
+  Address
+Añadir
+  Add
+La que sale en su app o en tu router, como 192.168.1.40.
+  The one shown in its app or your router, such as 192.168.1.40.
+Añadir a mano
+  Add by hand
+Si la búsqueda no la encuentra.
+  If the search doesn't find it.
+Escribe la dirección que le da tu router, como 192.168.1.40.
+  Type the address your router gives it, such as 192.168.1.40.
+Esa ya está en la lista.
+  That one is already in the list.
