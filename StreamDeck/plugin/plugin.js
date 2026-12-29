@@ -2,7 +2,7 @@
 "use strict";
 let deck, app, state = null;
 const EN = { "Sin Veletapp": "No Veletapp", "No existe": "Missing", "Sonido": "Sound", "Sin OBS": "No OBS", "Grabando": "Recording", "Grabar": "Record", "En directo": "Live", "Emitir": "Stream", "Repetición": "Replay", "Ratón": "Mouse",
-  "Auriculares": "Headset", "Apagado": "Off", "cargando": "charging", "apagado": "off", "Gráfica": "Graphics", "Memoria": "Memory", "Temp. gráfica": "GPU temp." };
+  "Auriculares": "Headset", "Apagado": "Off", "cargando": "charging", "apagado": "off", "Gráfica": "Graphics", "Memoria": "Memory", "Temp. gráfica": "GPU temp.", "Suena": "Playing", "Nada": "Nothing" };
 let english = true; const T = s => english && EN[s] || s;
 const keys = new Map();                       // context -> { action, settings, shown }
 
@@ -35,7 +35,7 @@ function press(context, k) {
   if (!state) return send({ event: "showAlert", context });
   const s = k.settings, order = {
     efecto: ["efecto", s.effect || "Ambilight"], perfil: ["perfil", s.profile || state.profiles[0]],
-    brillo: ["brillo", s.dir || "+"], sonido: ["sonido", s.sound || ""], obs: ["obs", s.obs || "ToggleRecord"], bateria: ["abrir", "dispositivos"], pc: ["abrir", "inicio"] }[k.action];
+    brillo: ["brillo", s.dir || "+"], sonido: ["sonido", s.sound || ""], obs: ["obs", s.obs || "ToggleRecord"], bateria: ["abrir", "dispositivos"], pc: s.what === "cancion" ? ["spotify", "play"] : ["abrir", "inicio"] }[k.action];
   if (order) app.send(JSON.stringify({ orden: order[0], valor: order[1] }));
 }
 
@@ -90,6 +90,12 @@ function draw(g, k) {
     if (!d) return text(g, "—", 92, 48, DIM);
     text(g, d.text, 88, 44, d.online ? INK : DIM); bar(g, d.percent / 100, d.percent <= 20 ? RED : GREEN);
     if (d.charging) text(g, T("cargando"), 110, 16, GREEN); else if (!d.online) text(g, T("apagado"), 110, 16, DIM);
+  } else if (s.what === "cancion") {
+    const [who, ...song] = (state.song || "").split(" - "); text(g, state.song ? who : T("Suena"), 36, 20, DIM);
+    if (!state.song) return text(g, T("Nada"), 86, 28, DIM);
+    // El título en hasta tres líneas.
+    g.font = '600 22px "Segoe UI"'; const lines = [""]; for (const w of song.join(" - ").split(" ")) { const l = lines[lines.length - 1], n = l ? l + " " + w : w; if (l && g.measureText(n).width > 130) lines.push(w); else lines[lines.length - 1] = n; }
+    lines.slice(0, 3).forEach((l, i) => text(g, i === 2 && lines.length > 3 ? l + "…" : l, 68 + i * 28, 22, INK));
   } else {
     const [name, v, unit, top] = { gpu: [T("Gráfica"), state.pc.gpu, " %", 100], ram: [T("Memoria"), state.pc.ram, " %", 100], temp: [T("Temp. gráfica"), state.pc.temp, " °C", 100] }[s.what] || ["CPU", state.pc.cpu, " %", 100];
     text(g, name, 36, 22, DIM); text(g, v == null ? "—" : Math.round(v) + unit, 88, 42, INK); bar(g, (v || 0) / top, v > 80 ? RED : GREEN);

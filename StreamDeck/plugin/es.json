@@ -20,7 +20,7 @@
   },
   "com.veletapp.streamdeck.pc": {
     "Name": "Estado del PC",
-    "Tooltip": "CPU, gráfica, memoria o temperatura"
+    "Tooltip": "CPU, gráfica, memoria, temperatura o la canción que suena"
   },
   "com.veletapp.streamdeck.sonido": {
     "Name": "Sonido",

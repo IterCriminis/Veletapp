@@ -6,11 +6,11 @@ p{color:#e8a09c;margin:10px 0 0}</style></head><body><div id="f"></div><p id="n"
 "use strict";
 let ws, uuid, info, settings;
 const EN = { "Abre Veletapp para ver tus efectos y perfiles.": "Open Veletapp to see your effects and profiles.", "Al pulsar": "When pressed", "Subir el brillo": "Brighter", "Bajar el brillo": "Dimmer", "Dato": "Figure", "Uso de la CPU": "CPU use", "Uso de la gráfica": "Graphics card use", "Memoria usada": "Memory in use", "Temperatura de la gráfica": "Graphics card temperature",
-  "Dispositivo": "Device", "Ratón": "Mouse", "Auriculares": "Headset", "Sonido": "Sound", "Grabar / parar": "Record / stop", "Emitir / parar": "Stream / stop", "Guardar la repetición": "Save the replay", "Efecto": "Effect", "Perfil": "Profile" };
+  "Canción de Spotify": "Spotify song", "Dispositivo": "Device", "Ratón": "Mouse", "Auriculares": "Headset", "Sonido": "Sound", "Grabar / parar": "Record / stop", "Emitir / parar": "Stream / stop", "Guardar la repetición": "Save the replay", "Efecto": "Effect", "Perfil": "Profile" };
 let english = true; const T = s => english && EN[s] || s;
 const FIXED = {
   brillo: ["Al pulsar", "dir", [["+", "Subir el brillo"], ["-", "Bajar el brillo"]]],
-  pc: ["Dato", "what", [["cpu", "Uso de la CPU"], ["gpu", "Uso de la gráfica"], ["ram", "Memoria usada"], ["temp", "Temperatura de la gráfica"]]] };
+  pc: ["Dato", "what", [["cpu", "Uso de la CPU"], ["gpu", "Uso de la gráfica"], ["ram", "Memoria usada"], ["temp", "Temperatura de la gráfica"], ["cancion", "Canción de Spotify"]]] };
 function connectElgatoStreamDeckSocket(port, id, event, about, actionInfo) {
   try { english = JSON.parse(about).application.language !== "es"; } catch { }
   const n = document.getElementById("n"); n.textContent = T(n.textContent);
