@@ -13,12 +13,22 @@ namespace Veletapp.Keyboard;
 /// <param name="Remap">Number the firmware uses to change what the key types, 0 when it can't.</param>
 internal sealed record PhysicalKey(int Id, string Label, string Name, double X, double Y, double W, double H, int Led, int Usage, int Remap, bool Numpad);
 
-/// <summary>The Everest Max with a Spanish ISO layout.</summary>
+/// <summary>The Everest Max. Keys are known by the number they have on a Spanish keyboard, wherever it is
+/// from; what is printed on them comes from Windows (see <see cref="Legends"/>).</summary>
 internal static class KeyMap
 {
     public const int NumEnter = 0x10D, Display1 = 257, DialLeft = 262, DialRight = 263;
 
-    public static readonly IReadOnlyList<PhysicalKey> Main = BuildMain();
+    public static IReadOnlyList<PhysicalKey> Main { get; private set; } = BuildMain(false, null);
+    /// <summary>Goes up each time the keys change, for whoever keeps a copy.</summary>
+    public static int Edition { get; private set; }
+
+    /// <param name="ansi">The shape sold in the US: a lying Enter and no key next to the left Shift.</param>
+    /// <param name="legends">What is printed on some keys, by id; the rest stay as they are.</param>
+    public static void Shape(bool ansi, IReadOnlyDictionary<int, string>? legends)
+    {
+        var m = BuildMain(ansi, legends); _byUsage = m.Concat(Pad).Where(k => k.Usage > 0).ToDictionary(k => k.Usage); _byId = m.Concat(Pad).ToDictionary(k => k.Id); Main = m; Edition++;
+    }
     public static readonly IReadOnlyList<PhysicalKey> Pad = BuildPad();
 
     public const double MainWidth = 18.5, PadWidth = 4, Gap = 0.4;
@@ -39,11 +49,11 @@ internal static class KeyMap
         return KeyFxBoard.FromCentres(leds);
     }
 
-    private static readonly Dictionary<int, PhysicalKey> _byUsage =
+    private static volatile Dictionary<int, PhysicalKey> _byUsage =
         Main.Concat(Pad).Where(k => k.Usage > 0).ToDictionary(k => k.Usage);
     public static PhysicalKey? FromUsage(int usage) => _byUsage.GetValueOrDefault(usage);
 
-    private static readonly Dictionary<int, PhysicalKey> _byId = Main.Concat(Pad).ToDictionary(k => k.Id);
+    private static volatile Dictionary<int, PhysicalKey> _byId = Main.Concat(Pad).ToDictionary(k => k.Id);
     public static PhysicalKey? Find(int id) => _byId.GetValueOrDefault(id);
 
     public static string NameOf(int id) => id switch
@@ -57,12 +67,13 @@ internal static class KeyMap
     // ---- tables ----------------------------------------------------------------------------
     // Row by row as the keys sit on the board: id, label, LED, usage, remap number, width.
 
-    private static List<PhysicalKey> BuildMain()
+    private static List<PhysicalKey> BuildMain(bool ansi, IReadOnlyDictionary<int, string>? legends)
     {
         var o = new List<PhysicalKey>();
         double x = 0, y = 0;
         void K(int id, string label, int led, int usage, int remap, double w = 1, string? name = null, double h = 1)
         {
+            if (legends is not null && legends.TryGetValue(id, out var printed)) { label = printed; name = null; }
             o.Add(new PhysicalKey(id, label, name ?? label, x, y, w, h, led, usage, remap, false)); x += w;
         }
 
@@ -80,16 +91,17 @@ internal static class KeyMap
         K(9, "Tab", 2, 0x2B, 16, 1.5, "Tabulador");
         Letters("QWERTYUIOP", 11, 9);
         K(219, "`", 101, 0x2F, 12); K(221, "+", 110, 0x30, 13);
-        x = 13.75; K(13, "Intro", 120, 0x28, 43, 1.25, h: 2);
+        // The US one has that light where its backslash is, above Enter.
+        if (ansi) K(220, "\\", 119, 0x31, 1, 1.5); else { x = 13.75; K(13, "Intro", 120, 0x28, 43, 1.25, h: 2); }
         x = 15.25; K(46, "Supr", 88, 0x4C, 76, name: "Suprimir"); K(35, "Fin", 97, 0x4D, 81); K(34, "AvPág", 106, 0x4E, 86);
 
         x = 0; y = 3.4;
         K(20, "Mayús", 3, 0x39, 30, 1.75, "Bloq Mayús");
         Letters("ASDFGHJKL", 12, 9);
-        K(186, "Ñ", 93, 0x33, 27); K(222, "´", 102, 0x34, 41); K(220, "Ç", 111, 0x32, 1);
+        K(186, "Ñ", 93, 0x33, 27); K(222, "´", 102, 0x34, 41); if (ansi) K(13, "Intro", 120, 0x28, 43, 2.25); else K(220, "Ç", 111, 0x32, 1);
 
         x = 0; y = 4.4;
-        K(160, "⇧", 4, 0xE1, 44, 1.25, "Mayús izquierda"); K(226, "<", 13, 0x64, 45);
+        K(160, "⇧", 4, 0xE1, 44, ansi ? 2.25 : 1.25, "Mayús izquierda"); if (!ansi) K(226, "<", 13, 0x64, 45);
         Letters("ZXCVBNM", 22, 9);
         K(188, ",", 85, 0x36, 53); K(190, ".", 94, 0x37, 54); K(191, "-", 103, 0x38, 42);
         K(161, "⇧", 121, 0xE5, 57, 2.75, "Mayús derecha");
