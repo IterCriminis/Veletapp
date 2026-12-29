@@ -1,0 +1,33 @@
+{
+  "Name": "Veletapp",
+  "Description": "Efectos, perfiles, brillo y baterías de Veletapp en tu Stream Deck.",
+  "Category": "Veletapp",
+  "com.veletapp.streamdeck.efecto": {
+    "Name": "Efecto de luz",
+    "Tooltip": "Pone un efecto en el teclado"
+  },
+  "com.veletapp.streamdeck.perfil": {
+    "Name": "Perfil",
+    "Tooltip": "Activa un perfil"
+  },
+  "com.veletapp.streamdeck.brillo": {
+    "Name": "Brillo",
+    "Tooltip": "Sube o baja el brillo"
+  },
+  "com.veletapp.streamdeck.bateria": {
+    "Name": "Batería",
+    "Tooltip": "Carga del ratón o los auriculares"
+  },
+  "com.veletapp.streamdeck.pc": {
+    "Name": "Estado del PC",
+    "Tooltip": "CPU, gráfica, memoria o temperatura"
+  },
+  "com.veletapp.streamdeck.sonido": {
+    "Name": "Sonido",
+    "Tooltip": "Cambia el sonido de los auriculares"
+  },
+  "com.veletapp.streamdeck.obs": {
+    "Name": "OBS",
+    "Tooltip": "Graba, emite o cambia de escena"
+  }
+}

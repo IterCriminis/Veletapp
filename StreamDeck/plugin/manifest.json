@@ -1,0 +1,102 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Veletapp",
+  "Description": "Veletapp's effects, profiles, brightness and batteries on your Stream Deck.",
+  "Author": "IterCriminis",
+  "UUID": "com.veletapp.streamdeck",
+  "Version": "0.7.0.0",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "CodePath": "plugin.html",
+  "Icon": "img/plugin",
+  "Category": "Veletapp",
+  "CategoryIcon": "img/categoria",
+  "PropertyInspectorPath": "ajustes.html",
+  "Actions": [
+    {
+      "Name": "Light effect",
+      "UUID": "com.veletapp.streamdeck.efecto",
+      "Icon": "img/efecto",
+      "Tooltip": "Sets an effect on the keyboard",
+      "States": [
+        {
+          "Image": "img/tecla"
+        }
+      ]
+    },
+    {
+      "Name": "Profile",
+      "UUID": "com.veletapp.streamdeck.perfil",
+      "Icon": "img/perfil",
+      "Tooltip": "Turns a profile on",
+      "States": [
+        {
+          "Image": "img/tecla"
+        }
+      ]
+    },
+    {
+      "Name": "Brightness",
+      "UUID": "com.veletapp.streamdeck.brillo",
+      "Icon": "img/brillo",
+      "Tooltip": "Turns the brightness up or down",
+      "States": [
+        {
+          "Image": "img/tecla"
+        }
+      ]
+    },
+    {
+      "Name": "Battery",
+      "UUID": "com.veletapp.streamdeck.bateria",
+      "Icon": "img/bateria",
+      "Tooltip": "Charge of the mouse or the headset",
+      "States": [
+        {
+          "Image": "img/tecla"
+        }
+      ]
+    },
+    {
+      "Name": "PC status",
+      "UUID": "com.veletapp.streamdeck.pc",
+      "Icon": "img/pc",
+      "Tooltip": "CPU, graphics, memory or temperature",
+      "States": [
+        {
+          "Image": "img/tecla"
+        }
+      ]
+    },
+    {
+      "Name": "Sound",
+      "UUID": "com.veletapp.streamdeck.sonido",
+      "Icon": "img/efecto",
+      "Tooltip": "Changes the headphones' sound",
+      "States": [
+        {
+          "Image": "img/tecla"
+        }
+      ]
+    },
+    {
+      "Name": "OBS",
+      "UUID": "com.veletapp.streamdeck.obs",
+      "Icon": "img/pc",
+      "Tooltip": "Records, streams or changes scene",
+      "States": [
+        {
+          "Image": "img/tecla"
+        }
+      ]
+    }
+  ]
+}

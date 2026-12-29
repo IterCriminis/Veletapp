@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+body{margin:0;padding:12px;background:#2d2d2d;color:#d8d8d8;font:12px "Segoe UI",sans-serif}
+label{display:block;margin-bottom:6px}select{width:100%;padding:6px;background:#3d3d3d;color:#fff;border:0;border-radius:4px;font:inherit}
+p{color:#e8a09c;margin:10px 0 0}</style></head><body><div id="f"></div><p id="n" hidden>Abre Veletapp para ver tus efectos y perfiles.</p>
+<script>
+"use strict";
+let ws, uuid, info, settings;
+const EN = { "Abre Veletapp para ver tus efectos y perfiles.": "Open Veletapp to see your effects and profiles.", "Al pulsar": "When pressed", "Subir el brillo": "Brighter", "Bajar el brillo": "Dimmer", "Dato": "Figure", "Uso de la CPU": "CPU use", "Uso de la gráfica": "Graphics card use", "Memoria usada": "Memory in use", "Temperatura de la gráfica": "Graphics card temperature",
+  "Dispositivo": "Device", "Ratón": "Mouse", "Auriculares": "Headset", "Sonido": "Sound", "Grabar / parar": "Record / stop", "Emitir / parar": "Stream / stop", "Guardar la repetición": "Save the replay", "Efecto": "Effect", "Perfil": "Profile" };
+let english = true; const T = s => english && EN[s] || s;
+const FIXED = {
+  brillo: ["Al pulsar", "dir", [["+", "Subir el brillo"], ["-", "Bajar el brillo"]]],
+  pc: ["Dato", "what", [["cpu", "Uso de la CPU"], ["gpu", "Uso de la gráfica"], ["ram", "Memoria usada"], ["temp", "Temperatura de la gráfica"]]] };
+function connectElgatoStreamDeckSocket(port, id, event, about, actionInfo) {
+  try { english = JSON.parse(about).application.language !== "es"; } catch { }
+  const n = document.getElementById("n"); n.textContent = T(n.textContent);
+  uuid = id; info = JSON.parse(actionInfo); settings = info.payload.settings || {};
+  ws = new WebSocket("ws://127.0.0.1:" + port);
+  ws.onopen = () => { ws.send(JSON.stringify({ event, uuid })); ws.send(JSON.stringify({ event: "sendToPlugin", action: info.action, context: uuid, payload: {} })); };
+  ws.onmessage = m => { const e = JSON.parse(m.data); if (e.event === "sendToPropertyInspector") show(e.payload); };
+  show(null);
+}
+function show(p) {
+  const a = info.action.split(".").pop(); let def = FIXED[a];
+  if (!def) {
+    document.getElementById("n").hidden = !p || p.connected;
+    if (!p || !p.connected) return;
+    def = a === "bateria" ? ["Dispositivo", "device", [["Raton", "Ratón"], ["Auriculares", "Auriculares"], ...p.devices.filter(x => x.id !== "Raton" && x.id !== "Auriculares").map(x => [x.id, x.name])]]
+      : a === "sonido" ? ["Sonido", "sound", p.sounds.map(x => [x.id, x.name])]
+      : a === "obs" ? ["Al pulsar", "obs", [["ToggleRecord", "Grabar / parar"], ["ToggleStream", "Emitir / parar"], ["SaveReplayBuffer", "Guardar la repetición"], ...p.scenes.map(x => ["escena:" + x, (english ? "Scene: " : "Escena: ") + x])]]
+      : a === "efecto" ? ["Efecto", "effect", p.effects.map(x => [x.id, x.name])] : ["Perfil", "profile", p.profiles.map(x => [x, x])];
+  }
+  const [title, key, options] = def, f = document.getElementById("f"), l = document.createElement("label"), s = document.createElement("select");
+  l.textContent = T(title); for (const [v, t] of options) s.add(new Option(T(t), v)); if (settings[key]) s.value = settings[key];
+  s.onchange = () => { settings[key] = s.value; ws.send(JSON.stringify({ event: "setSettings", context: uuid, payload: settings })); };
+  f.replaceChildren(l, s);
+}
+</script></body></html>
