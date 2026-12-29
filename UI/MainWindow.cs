@@ -32,6 +32,7 @@ internal sealed partial class MainWindow : Window
         ("Aparatos", "aparatos", "Todos los aparatos", "Lo que hay conectado y cómo se comportan sus luces."),
         ("Aparatos", "baterias", "Baterías", "Todo lo que va a pilas o batería."),
         ("Entorno", "perfiles", "Perfiles", "Luces, teclas, sonido y ratón distintos para cada juego o programa."),
+        ("Entorno", "juegos", "Juegos", "Vida, munición, maná o la bomba, en las luces del teclado."),
         ("Entorno", "casa", "Lámparas", "Luces de la habitación que siguen la imagen por la red de casa."),
         ("Entorno", "extras", "Conexiones", "Stream Deck, OBS, Discord y OpenRGB."),
         ("Entorno", "ajustes", "Ajustes", "Cómo se comporta Veletapp."),
@@ -151,6 +152,7 @@ internal sealed partial class MainWindow : Window
             case "raton": MousePage(); break;
             case "sonido": SoundPage(); break;
             case "casa": RoomPage(); break;
+            case "juegos": GamesPage(); break;
             case "extras": ExtrasPage(); break;
             default: SettingsPage(); break;
         }
