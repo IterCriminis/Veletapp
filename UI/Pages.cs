@@ -444,20 +444,26 @@ internal sealed partial class MainWindow
     {
         var c = _c.Config;
         var games = new StackPanel(); var said = Theme.Text("", 13, Theme.Dim);
-        games.Children.Add(Theme.Setting("Luces según la partida", Theme.Switch(c.GameLights, v => { c.GameLights = v; _c.SaveSoon(); }), "Vida en F1 a F12, munición o maná en los números, la bomba en el numérico, y todo el teclado si te ciegan o te quemas."));
+        games.Children.Add(Theme.Setting("Luces según la partida", Theme.Switch(c.GameLights, v => { c.GameLights = v; _c.SaveSoon(); }), "Vida, combustible o marcador en F1 a F12. Munición, maná, turbo o potencia en los números. Todo el teclado si te ciegan, te quemas o hay gol."));
         games.Children.Add(Theme.Setting("Counter-Strike 2 y Dota 2", Theme.Button("Preparar", () =>
         {
             try { var done = _c.Games.Prepare(); said.Text = done.Count == 0 ? "No los encuentro en Steam en este PC." : $"Listo: {string.Join(", ", done.Distinct())}. Reinicia el juego si está abierto." + (done.Contains("Dota 2") ? " En Dota 2 añade -gamestateintegration a sus parámetros de lanzamiento, en Steam." : ""); }
             catch (Exception ex) { said.Text = "No se ha podido preparar: " + ex.Message; }
         }), "Deja un archivo de texto en la carpeta del juego para que avise a Veletapp. Es el sistema oficial de Valve, no una trampa."));
+        games.Children.Add(Theme.Setting("Rocket League", Theme.Button("Preparar", () =>
+        {
+            try { said.Text = _c.Games.PrepareRocket() ? "Listo: Rocket League. Reinicia el juego si está abierto." : "No encuentro Rocket League en este PC."; _c.SaveSoon(); }
+            catch (Exception ex) { said.Text = "No se ha podido preparar: " + ex.Message; }
+        }), "Activa en sus ajustes el sistema oficial de datos del juego. El turbo solo sale si el juego lo envía."));
         games.Children.Add(Theme.Setting("League of Legends", Theme.Text("No necesita nada", 13, Theme.Dim)));
+        games.Children.Add(Theme.Setting("War Thunder", Theme.Text("No necesita nada", 13, Theme.Dim), "Avión: combustible, potencia y fuerza G. Tanque: tripulación y munición a mano."));
         games.Children.Add(said); if (_c.Games.Problem is { } trouble) said.Text = "Problema: " + trouble;
         Add(Theme.Card(games, "Partida en directo", "Solo pueden hacerlo los juegos que cuentan cómo va la partida."));
         var now = Theme.Text("", 13, Theme.Dim); games.Children.Add(now);
         Add(Theme.Card(Theme.Column(
             Theme.Setting("Color de la pantalla", Theme.Button("Luces", () => Go("luces")), "Ambilight funciona en cualquier juego."),
             Theme.Setting("Sonido, ratón y teclas", Theme.Button("Perfiles", () => Go("perfiles")), "Un perfil para cada juego o para cada tipo de juego.")), "En los demás juegos"));
-        _live = () => now.Text = _c.Games.Now is { } g ? $"Recibiendo datos de {_c.Games.Heard}: vida {g.Health * 100:0} %." : _c.Games.Heard != "" ? $"Última partida: {_c.Games.Heard}." : "Todavía no ha llegado nada de ningún juego.";
+        _live = () => now.Text = _c.Games.Now is { Health: < 0 } ? $"Recibiendo datos de {_c.Games.Heard}." : _c.Games.Now is { } g ? $"Recibiendo datos de {_c.Games.Heard}: vida {g.Health * 100:0} %." : _c.Games.Heard != "" ? $"Última partida: {_c.Games.Heard}." : "Todavía no ha llegado nada de ningún juego.";
         _live();
     }
 
