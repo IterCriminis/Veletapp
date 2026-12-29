@@ -33,9 +33,58 @@ The program isn't signed, so Windows may warn you the first time. Every release 
 
 It needs 64-bit Windows 10 or 11.
 
-## What has been tested
+## Which devices it controls
 
-In daily use: Mountain Everest Max (Spanish layout), Logitech PRO X 2 and Corsair Virtuoso RGB Wireless. Other Logitech HID++ 2.0 devices, other Corsair mice, keyboards and headsets, and PlayStation and Switch controllers are written from public documentation but untested. If you own one, [tell us how it goes](../../issues/new/choose).
+| Device | Status |
+| --- | --- |
+| Mountain Everest Max (Spanish layout) | Tested daily |
+| Logitech PRO X 2 (Superlight 2) with Lightspeed receiver | Tested daily |
+| Corsair Virtuoso RGB Wireless | Tested daily |
+| Bluetooth batteries and Xbox controller | Tested |
+| Other Logitech HID++ 2.0 mice, keyboards and headsets | Written, untested |
+| Over a hundred Corsair mouse, keyboard and headset IDs | Written, untested |
+| PlayStation and Switch controllers | Written, untested |
+| Philips Hue, Yeelight and Govee | Written, untested with real lamps |
+
+The [full list](docs/DEVICES.md) says what can be done with each. If you own one of the untested ones, [tell us how it goes](../../issues/new/choose): the report it asks for is copied from Settings and holds no personal data.
+
+## How it is made
+
+It is written from scratch in C# with .NET 8 and WPF, with no external libraries. It is a single `.exe` that talks straight to the devices over USB, with no drivers of its own and no administrator rights.
+
+- **Keyboard, mouse and headset:** HID messages, the same language each brand's own program uses. For Logitech that is HID++ 2.0; for Corsair, its Bragi protocol and the older one.
+- **Lights that follow the screen:** the graphics card hands over a tiny copy of the picture (Desktop Duplication), it is averaged in linear light and each key gets the color of its area. The picture is never saved and never leaves the PC.
+- **Sound by game:** Veletapp sees which program is in front and writes the configuration of Equalizer APO. Each headphone's correction comes from AutoEq.
+- **Lamps:** orders over the home network, without going through the maker's cloud.
+- **Keyboard displays:** pictures are converted and sent to the keyboard itself.
+
+**Made with artificial intelligence.** The code was written by Claude, from Anthropic, out of the ideas, testing and corrections of [IterCriminis](https://github.com/IterCriminis) on real devices. It is said here so that everyone can judge: whatever is marked "untested" needs human eyes, and reviews are welcome.
+
+| Folder | What is in it |
+| --- | --- |
+| `Devices` | Mice, keyboards, headsets, controllers, lamps and firmware |
+| `Keyboard` | The Everest Max |
+| `Lighting` | Effects and screen capture |
+| `Sound` | Equalizer and correction |
+| `Core` | Settings, actions and profiles |
+| `UI` | The window |
+| `StreamDeck` | The plugin |
+| `tests` | Automatic tests, no devices needed |
+
+## Limits
+
+- While Veletapp runs a Corsair device's lights, a special key may not respond. That is why it comes switched off.
+- The keyboard is drawn with the Spanish layout.
+- Veletapp never updates the firmware of anything.
+
+## Build
+
+With the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows:
+
+```
+dotnet publish Veletapp.csproj -c Release -o app
+dotnet run --project tests/tests.csproj
+```
 
 ## License
 
