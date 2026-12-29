@@ -22,14 +22,14 @@ static async Task<int> Main(){ ThreadPool.SetMinThreads(32,32);
   byte[] Dev(string name,int leds){var m=new MemoryStream();void W(byte[] x)=>m.Write(x);W(BitConverter.GetBytes(0));W(BitConverter.GetBytes(1));foreach(var s in new[]{name,"desc","1","ser","loc"})W(S(s));W(BitConverter.GetBytes((ushort)1));W(BitConverter.GetBytes(0));W(S("Direct"));W(new byte[36]);W(BitConverter.GetBytes((ushort)2));W(new byte[8]);W(BitConverter.GetBytes((ushort)1));W(S("Zona"));W(new byte[16]);W(BitConverter.GetBytes((ushort)12));W(new byte[12]);W(BitConverter.GetBytes((ushort)leds));for(int i=0;i<leds;i++){W(S("L"+i));W(new byte[4]);}W(BitConverter.GetBytes((ushort)leds));W(new byte[leds*4]);return m.ToArray();}
   _=Task.Run(()=>{using var t=L.AcceptTcpClient();var s=t.GetStream();var h=new byte[16];try{while(true){s.ReadExactly(h);int dev=BitConverter.ToInt32(h,4),id=BitConverter.ToInt32(h,8);var b=new byte[BitConverter.ToInt32(h,12)];s.ReadExactly(b);lock(got)got.Add((dev,id,b));
    void R(byte[] x){s.Write(Encoding.ASCII.GetBytes("ORGB").Concat(BitConverter.GetBytes(dev)).Concat(BitConverter.GetBytes(id)).Concat(BitConverter.GetBytes(x.Length)).Concat(x).ToArray());} if(id==0)R(BitConverter.GetBytes(2));if(id==1)R(dev==0?Dev("Corsair Vengeance",10):Dev("Mountain Everest",126));}}catch{}});
-  var cc=Config.Parse("{}");cc.OpenRgb=true;cc.OpenRgbPort=port;var bd=KeyMap.LightBoard(true);var fr=new int[133];for(int i=0;i<133;i++)if(bd.Leds[i].Mapped)fr[i]=bd.Leds[i].X<.5?0xFF0000:0x0000FF; using var o=new OpenRgb(cc,()=>fr,()=>100);Thread.Sleep(1200);
+  var cc=Config.Parse("{}");cc.OpenRgb=true;cc.OpenRgbPort=port;var bd=KeyMap.LightBoard(true);var fr=new int[133];for(int i=0;i<133;i++)if(bd.Leds[i].Mapped)fr[i]=bd.Leds[i].X<.5?0xFF0000:0x0000FF; using var o=new OpenRgb(cc,()=>fr,()=>100);await Hasta(()=>{lock(got)return o.Devices.Count==2&&got.Any(g=>g.id==1050);});
   T("OpenRGB conecta",o.Connected&&o.Devices.Count==2&&o.Devices[0].Leds==10,o.Status); lock(got){var u=got.Where(g=>g.id==1050).ToList();T("OpenRGB colores",u.Count>0&&u.All(g=>g.dev==0)&&u[0].b.Length==46&&u[0].b[6]==255&&u[0].b[6+36+2]==255,u.Count);}}
  // Stream Deck
  {var cc=Config.Parse("{}");cc.StreamDeckPort=48911;string? ord=null;using var br=new DeckBridge(cc,()=>"{\"effects\":[]}",(a,b)=>ord=a+":"+b);await Task.Delay(300);
   using var ws=new ClientWebSocket();ws.Options.SetRequestHeader("Origin","file://");await ws.ConnectAsync(new Uri($"ws://127.0.0.1:48911/?clave={cc.StreamDeckKey}"),default);var bf=new byte[999];var r=await ws.ReceiveAsync(bf,default);T("Stream Deck recibe estado",Encoding.UTF8.GetString(bf,0,r.Count)=="{\"effects\":[]}"&&br.PluginConnected);
-  await ws.SendAsync(Encoding.UTF8.GetBytes("{\"orden\":\"efecto\",\"valor\":\"Fuego\"}"),WebSocketMessageType.Text,true,default);await Task.Delay(300);T("Stream Deck manda",ord=="efecto:Fuego");
+  await ws.SendAsync(Encoding.UTF8.GetBytes("{\"orden\":\"efecto\",\"valor\":\"Fuego\"}"),WebSocketMessageType.Text,true,default);await Hasta(()=>ord is not null);T("Stream Deck manda",ord=="efecto:Fuego");
   foreach(var (n,url,or) in new[]{("clave mala","ws://127.0.0.1:48911/?clave=mal","file://"),("web ajena",$"ws://127.0.0.1:48911/?clave={cc.StreamDeckKey}","https://mala.com")}){bool rej=false;using var w2=new ClientWebSocket();w2.Options.SetRequestHeader("Origin",or);try{await w2.ConnectAsync(new Uri(url),default);}catch{rej=true;}T("rechaza "+n,rej);}
-  await ws.CloseOutputAsync(WebSocketCloseStatus.NormalClosure,"",default);await Task.Delay(300);T("Stream Deck se desconecta",!br.PluginConnected);}
+  await ws.CloseOutputAsync(WebSocketCloseStatus.NormalClosure,"",default);await Hasta(()=>!br.PluginConnected);T("Stream Deck se desconecta",!br.PluginConnected);}
  // lámparas
  var y=SmartLights.ParseYeelight("HTTP/1.1 200 OK\r\nLocation: yeelight://192.168.1.9:55443\r\nid: 0x01\r\nmodel: color4\r\nname: U2Fsw7Nu\r\n");T("Yeelight",y is {Address:"192.168.1.9:55443",Name:"Salón"});
  var g=SmartLights.ParseGovee("{\"msg\":{\"cmd\":\"scan\",\"data\":{\"ip\":\"192.168.1.5\",\"device\":\"AA\",\"sku\":\"H6076\"}}}");T("Govee",g is {Address:"192.168.1.5",Name:"Govee H6076"}&&SmartLights.ParseGovee("basura")==null);
@@ -53,7 +53,7 @@ static async Task<int> Main(){ ThreadPool.SetMinThreads(32,32);
    await S("{\"op\":0,\"d\":{\"rpcVersion\":1}}");while(true){var r=await w.ReceiveAsync(bf,default);if(r.MessageType==WebSocketMessageType.Close)break;var j=System.Text.Json.Nodes.JsonNode.Parse(Encoding.UTF8.GetString(bf,0,r.Count))!;if(((int)j["op"]!)==1)await S("{\"op\":2,\"d\":{}}");
     else{string q=(string)j["d"]!["requestType"]!;lock(asked)asked.Add(q+j["d"]!["requestData"]?.ToJsonString());string data=q switch{"GetSceneList"=>"{\"scenes\":[{\"sceneName\":\"B\"},{\"sceneName\":\"Año\"}]}","GetInputList"=>"{\"inputs\":[{\"inputName\":\"Mic\"}]}",_=>"{\"outputActive\":false}"};await S($"{{\"op\":7,\"d\":{{\"requestType\":\"{q}\",\"requestStatus\":{{\"result\":true}},\"responseData\":{data}}}}}");}
     lock(asked)if(asked.Count==4)_=S("{\"op\":5,\"d\":{\"eventType\":\"RecordStateChanged\",\"eventData\":{\"outputActive\":true}}}");}});
-  var co=Config.Parse("{}");co.Obs.On=true;co.Obs.Port=port;using var ob=new Obs(co);await Task.Delay(1200);ob.Do("escena:Año");await Task.Delay(300);
+  var co=Config.Parse("{}");co.Obs.On=true;co.Obs.Port=port;using var ob=new Obs(co);await Hasta(()=>ob.Connected&&ob.Recording&&ob.Scenes.Length==2&&ob.Inputs.Length==1);ob.Do("escena:Año");await Hasta(()=>{lock(asked)return asked.Any(x=>x.StartsWith("SetCurrentProgramScene"));});
   T("OBS",ob.Connected&&ob.Scenes.SequenceEqual(new[]{"Año","B"})&&ob.Inputs.Length==1&&ob.Recording&&asked[^1].StartsWith("SetCurrentProgramScene")&&asked[^1].Contains("sceneName"),ob.Status+" "+asked.Count);}
  {var sp=Veletapp.Sound.Equalizer.Script(new double[10],null,1,"{g}","altavoces");T("espacio",sp.Contains("Preamp: -3.3 dB")&&sp.Contains("Copy: L=L+0.45*VR"));}
 
@@ -65,7 +65,7 @@ static async Task<int> Main(){ ThreadPool.SetMinThreads(32,32);
  T("cualquier auricular",Veletapp.Core.Audio.OnEars("X",3)&&Veletapp.Core.Audio.OnEars("Altavoces (Mi Earphones 2 Pro)",1)&&!Veletapp.Core.Audio.OnEars("Altavoces (Realtek)",1)&&!Veletapp.Core.Audio.OnEars("27GL850 (NVIDIA)",9));
 
  {var log=new System.Collections.Generic.List<string>();var ht=new HoldTap((x,d)=>{lock(log)log.Add(x.Value+(d?"+":"-"));},120);var one=new KeyAction{Value="a"};var two=new KeyAction{Value="t",Hold=new KeyAction{Value="h"}};
-  string Take(){System.Threading.Thread.Sleep(60);lock(log){var r=string.Join(" ",log);log.Clear();return r;}}
+  string Take(){System.Threading.Thread.Sleep(200);lock(log){var r=string.Join(" ",log);log.Clear();return r;}}
   ht.Down(1,one);var x1=Take();ht.Up(1);T("una función: al bajar",x1=="a+"&&Take()=="a-");
   ht.Down(1,two);ht.Up(1);var x2=Take();System.Threading.Thread.Sleep(200);T("pulsación corta",x2=="t+ t-"&&Take()=="");
   ht.Down(1,two);System.Threading.Thread.Sleep(250);var x3=Take();ht.Up(1);T("pulsación larga",x3=="h+"&&Take()=="h-");
