@@ -1,0 +1,2 @@
+# Perfiles compartidos. Una linea por perfil: archivo.veletapp|Nombre|Aparato (vacio si vale para todos)|Nota
+# Shared profiles. One line each: file.veletapp|Name|Device (empty if it suits any)|Note
