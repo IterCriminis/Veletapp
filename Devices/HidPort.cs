@@ -7,13 +7,13 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Veletapp.Devices;
 
-internal sealed record HidInfo(string Path, int Vendor, int Product, int UsagePage, int Usage, int InLength, int OutLength, string Name);
+internal sealed record HidInfo(string Path, int Vendor, int Product, int UsagePage, int Usage, int InLength, int OutLength, string Name, int FeatureLength = 0);
 
 /// <summary>A vendor HID channel for question-and-answer use. Reads run in the background so that
 /// messages nobody asked for never pile up.</summary>
 internal sealed class HidPort : IDisposable
 {
-    private readonly FileStream _s; private readonly int _in, _out; private volatile bool _closed;
+    private readonly FileStream? _s; private readonly SafeFileHandle? _settings; private readonly int _in, _out; private volatile bool _closed;
     private readonly object _ask = new(), _wait = new(); private Func<byte[], bool>? _match; private byte[]? _answer;
 
     public bool Closed => _closed;
@@ -24,6 +24,26 @@ internal sealed class HidPort : IDisposable
         _s = new FileStream(h, FileAccess.ReadWrite, 0, isAsync: true);
         new Thread(Loop) { IsBackground = true, Name = "Veletapp HID " + i.Product.ToString("X4") }.Start();
     }
+
+    private HidPort(SafeFileHandle h) => _settings = h;
+    /// <summary>For devices spoken to through their settings pages. Windows keeps mice and keyboards to
+    /// itself, but lets anyone change those without opening them for reading.</summary>
+    public static HidPort? OpenSettings(HidInfo i)
+    {
+        var h = CreateFileW(i.Path, 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero); if (h.IsInvalid) { h.Dispose(); return null; }
+        return new HidPort(h);
+    }
+    public bool Settings(byte[] report) { lock (_ask) { if (_closed || _settings is null) return false; bool ok = HidD_SetFeature(_settings, report, report.Length); Thread.Sleep(1); return ok; } }
+    public byte[]? Settings(byte[] report, Func<byte[], bool> isAnswer, int timeoutMs)
+    {
+        lock (_ask)
+        {
+            if (!Settings(report)) return null; long until = Environment.TickCount64 + timeoutMs;
+            do { Thread.Sleep(2); if (_closed) return null; var b = new byte[report.Length]; if (HidD_GetFeature(_settings!, b, b.Length) && isAnswer(b)) return b; } while (Environment.TickCount64 < until);
+            return null;
+        }
+    }
+    [DllImport("hid.dll")] private static extern bool HidD_SetFeature(SafeFileHandle h, byte[] b, int n);
 
     public static HidPort? Open(HidInfo i)
     {
@@ -38,7 +58,7 @@ internal sealed class HidPort : IDisposable
     {
         lock (_ask)
         {
-            if (_closed) return null;
+            if (_closed || _s is null) return null;
             var o = new byte[Math.Max(_out, report.Length)]; report.CopyTo(o, 0);
             lock (_wait) { _match = isAnswer; _answer = null; }
             try
@@ -66,7 +86,7 @@ internal sealed class HidPort : IDisposable
     {
         lock (_ask)
         {
-            if (_closed) return false; var o = new byte[Math.Max(_out, report.Length)]; report.CopyTo(o, 0);
+            if (_closed || _s is null) return false; var o = new byte[Math.Max(_out, report.Length)]; report.CopyTo(o, 0);
             try { using var cut = new CancellationTokenSource(1000); _s.WriteAsync(o, cut.Token).AsTask().GetAwaiter().GetResult(); return true; }
             catch (Exception ex) when (ex is IOException or OperationCanceledException or ObjectDisposedException or UnauthorizedAccessException) { return false; }
         }
@@ -98,7 +118,7 @@ internal sealed class HidPort : IDisposable
         {
             while (!_closed)
             {
-                int n = _s.ReadAsync(buf, 0, buf.Length).GetAwaiter().GetResult();
+                int n = _s!.ReadAsync(buf, 0, buf.Length).GetAwaiter().GetResult();
                 if (n <= 0) break;
                 var r = buf.AsSpan(0, n).ToArray();
                 lock (_wait) if (_match is not null && _answer is null && _match(r)) { _answer = r; Monitor.PulseAll(_wait); }
@@ -108,7 +128,7 @@ internal sealed class HidPort : IDisposable
         lock (_wait) { _closed = true; Monitor.PulseAll(_wait); }
     }
 
-    public void Dispose() { _closed = true; try { _s.Dispose(); } catch { } }
+    public void Dispose() { _closed = true; try { _s?.Dispose(); _settings?.Dispose(); } catch { } }
 
     // ---- enumeration -----------------------------------------------------------------------
 
@@ -154,7 +174,7 @@ internal sealed class HidPort : IDisposable
             if (HidP_GetCaps(pre, caps) != 0x110000) return null;
             var name = new byte[254];
             string text = HidD_GetProductString(h, name, name.Length) ? System.Text.Encoding.Unicode.GetString(name).Split('\0')[0].Trim() : "";
-            return new HidInfo(path, a.Vendor, a.Product, caps[1], caps[0], caps[2], caps[3], text);
+            return new HidInfo(path, a.Vendor, a.Product, caps[1], caps[0], caps[2], caps[3], text, caps[4]);
         }
         finally { HidD_FreePreparsedData(pre); }
     }

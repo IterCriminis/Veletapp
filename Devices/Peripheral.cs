@@ -45,6 +45,7 @@ internal abstract class Peripheral : IDisposable
     public virtual void Dispose() { }
 
     private static readonly Dictionary<int, int> LedOf = KeyMap.Main.Concat(KeyMap.Pad).Where(k => k.Usage > 0 && k.Led >= 0).ToDictionary(k => k.Usage, k => k.Led);
+    static Peripheral() { if (LedOf.TryGetValue(0x32, out int led)) LedOf.TryAdd(0x31, led); }          // the same key on boards from the US
     /// <summary>Turns the Everest's picture into one any keyboard can follow, key by key.</summary>
     public static Func<int, int?> KeysOf(int[] frame, int brightness) => usage => LedOf.TryGetValue(usage, out int led) ? Dim(frame[led], brightness) : null;
     public static int Dim(int c, int pct) => ((c >> 16 & 255) * pct / 100) << 16 | ((c >> 8 & 255) * pct / 100) << 8 | (c & 255) * pct / 100;

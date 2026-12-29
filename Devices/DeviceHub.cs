@@ -121,7 +121,7 @@ internal sealed class DeviceHub : IDisposable
     /// <summary>Looks for devices in every place where there isn't one yet.</summary>
     private void Look()
     {
-        var all = HidPort.List(LogitechDevice.Vendor, CorsairDevice.Vendor); var paths = all.Select(i => i.Path).ToHashSet();
+        var all = HidPort.List(LogitechDevice.Vendor, CorsairDevice.Vendor, RazerDevice.Vendor, SteelSeriesDevice.Vendor); var paths = all.Select(i => i.Path).ToHashSet();
         foreach (var (path, p) in _ports.Where(x => x.Value.Port.Closed || !paths.Contains(x.Key)).ToList()) { p.Port.Dispose(); _ports.Remove(path); _taken.RemoveAll(t => t.Path == path); }
         foreach (var i in all)
         {
@@ -131,6 +131,9 @@ internal sealed class DeviceHub : IDisposable
             else if (CorsairDevice.IsChannel(i)) foreach (byte t in CorsairDevice.Targets(i)) Place(i, t, p => CorsairDevice.Try(p, i, t, Say));
             else if (LogitechHeadset.IsChannel(i)) Place(i, 0, p => LogitechHeadset.Try(p, i, Say));
             else if (CorsairVoid.IsChannel(i)) Place(i, 0, p => { var v = new CorsairVoid(p, i); return v.Battery() is null ? null : v; });
+            // The same device may show several channels that would all answer.
+            else if (RazerDevice.IsChannel(i)) Place(i, 0, p => _all.Any(d => d is RazerDevice r && r.Product == i.Product) ? null : RazerDevice.Try(p, i, Say));
+            else if (SteelSeriesDevice.IsChannel(i)) Place(i, 0, p => _all.Any(d => d is SteelSeriesDevice s && s.Product == i.Product) ? null : SteelSeriesDevice.Try(p, i));
             else if (CorsairOld.IsChannel(i)) Place(i, 0, p => new CorsairOld(p, i));
         }
     }
@@ -139,7 +142,7 @@ internal sealed class DeviceHub : IDisposable
     private HidPort? Open(HidInfo i)
     {
         if (_ports.TryGetValue(i.Path, out var has)) return has.Port;
-        var p = HidPort.Open(i); if (p is null) { Say($"[Aparatos] {i.Vendor:X4}:{i.Product:X4}: no se puede abrir"); return null; }
+        var p = i.Vendor == RazerDevice.Vendor ? HidPort.OpenSettings(i) : HidPort.Open(i); if (p is null) { Say($"[Aparatos] {i.Vendor:X4}:{i.Product:X4}: no se puede abrir"); return null; }
         _ports[i.Path] = (p, i); return p;
     }
 
