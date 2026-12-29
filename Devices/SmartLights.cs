@@ -348,7 +348,7 @@ internal sealed class YeeLamp : Lamp
     private async Task Connect()
     {
         var at = IPEndPoint.Parse(_l.Address);
-        var tcp = new TcpClient { NoDelay = true };
+        var tcp = new TcpClient(at.AddressFamily) { NoDelay = true };   // the plain one mixes IPv4 and IPv6 and Windows won't listen on such an address
         try
         {
             using var hurry = CancellationTokenSource.CreateLinkedTokenSource(Stop.Token); hurry.CancelAfter(4000);
