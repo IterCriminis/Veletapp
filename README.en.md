@@ -21,7 +21,7 @@ One program for your keyboard, mouse and headset instead of one per brand. It st
 - **Figures on F1 to F12** over any effect: temperature, mouse battery, volume and more.
 - **A Stream Deck plugin**, which also shows the Spotify song.
 
-No account, nothing about you is sent, no administrator rights. Once a day it reads the Logitech and Corsair pages in case there is new firmware, and it downloads the measurement of your headphones from AutoEq. Turn it off in Settings, "Check the internet".
+No account, nothing about you is sent, no administrator rights. Once a day it reads the Logitech and Corsair pages and Veletapp's GitHub page in case there is something new, and it downloads the measurement of your headphones from AutoEq. Turn it off in Settings, "Check the internet".
 
 The window is in Spanish and English and follows Windows' language. To add another one, translate [`Idiomas/en.txt`](Idiomas/en.txt): it is a text file, no programming needed.
 

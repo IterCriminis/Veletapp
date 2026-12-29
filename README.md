@@ -21,7 +21,7 @@ Un solo programa para el teclado, el ratón y los auriculares, en lugar de uno p
 - **Datos en F1 a F12** sobre cualquier efecto: temperatura, batería del ratón, volumen y más.
 - **Plugin para Stream Deck**, que también enseña la canción de Spotify.
 
-No pide cuenta, no envía datos tuyos y no necesita permisos de administrador. Una vez al día consulta las páginas de Logitech y Corsair por si hay firmware nuevo, y descarga de AutoEq la medición de tus auriculares. Se apaga en Ajustes, «Consultar internet».
+No pide cuenta, no envía datos tuyos y no necesita permisos de administrador. Una vez al día consulta las páginas de Logitech y Corsair y la de Veletapp en GitHub por si hay algo nuevo, y descarga de AutoEq la medición de tus auriculares. Se apaga en Ajustes, «Consultar internet».
 
 La ventana está en español e inglés y elige el idioma de Windows. Para añadir otro, traduce [`Idiomas/en.txt`](Idiomas/en.txt): es un archivo de texto y no hace falta programar.
 
