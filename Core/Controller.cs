@@ -25,6 +25,8 @@ internal sealed partial class Controller : IDisposable
     public DeckBridge Deck { get; }
     public Equalizer Sound { get; }
     public Obs Obs { get; }
+    public GameFeed Games { get; }
+    public Updater Updates { get; }
     private readonly CancellationTokenSource _end = new();
     private readonly MouseButtons _buttons;
     /// <summary>Someone outside the window asked for a page of it.</summary>
@@ -56,7 +58,7 @@ internal sealed partial class Controller : IDisposable
         _press = new HoldTap(RunAction); Devices = new DeviceHub(cfg, () => (Lights.Frame, OpenRgb.Bands(Lights.Frame, cfg.Brightness), cfg.Brightness)); Devices.Remembered += SaveSoon;
         Sound = new Equalizer(cfg); Sound.Changed += () => Changed?.Invoke();
         _buttons = new MouseButtons(b => !Recording && ButtonAction(b) is not null, OnButton);
-        Obs = new Obs(cfg); Scripts.Listen(DeckOrder, _end.Token);
+        Obs = new Obs(cfg); Games = new GameFeed(cfg, () => _program); Updates = new Updater(cfg); Updates.Changed += SaveSoon; Lights.Over = DrawOver; Scripts.Listen(DeckOrder, _end.Token);
         Room = new SmartLights(cfg, () => RoomPicture());
         Deck = new DeckBridge(cfg, DeckState, DeckOrder);
         ShowEffect(); UseProfile();
@@ -73,7 +75,7 @@ internal sealed partial class Controller : IDisposable
             try
             {
                 if (tick % 8 == 0) LookForKeyboard();
-                if (tick++ % 4 == 0) FeedDial();
+                if (tick++ % 4 == 0) { FeedDial(); ReadBar(); }
                 FollowProgram();
                 var idle = SystemInfo.IdleTime();
                 Lights.Dark = (Config.OffWithScreen && (_screenOff || _locked)) || (Config.OffAfterMinutes > 0 && idle.TotalMinutes >= Config.OffAfterMinutes);
@@ -195,6 +197,25 @@ internal sealed partial class Controller : IDisposable
         static void Rgb_(string s, int otherwise, out int c) { if (!Lighting.Rgb.TryParse(s, out c)) c = otherwise; }
     }
 
+    private volatile (double, int)?[] _bar = new (double, int)?[3];
+    private void ReadBar()
+    {
+        var b = Config.Bar; var pc = Pc.Read(); var now = new (double, int)?[3];
+        for (int i = 0; i < 3; i++)
+            now[i] = b[i] switch
+            {
+                "cpu" => (pc.Cpu / 100, PcMonitorFx.Heat(pc.Cpu, 30, 95)), "gpu" => (pc.Gpu / 100, PcMonitorFx.Heat(pc.Gpu, 30, 95)), "ram" => (pc.Ram / 100, PcMonitorFx.Heat(pc.Ram, 40, 95)),
+                "temp" => pc.GpuTemp is double t ? ((t - 30) / 60, PcMonitorFx.Heat(t, 45, 85)) : null, "volumen" => Volume.Read() is int v ? (v / 100.0, 0x3C8CFF) : null,
+                "raton" => Charge(DeviceKind.Raton), "auriculares" => Charge(DeviceKind.Auriculares), _ => null,
+            };
+        _bar = now;
+        (double, int)? Charge(DeviceKind k) => Devices.State(k) is { Online: true } d ? (Math.Max(0.05, d.Percent / 100.0), PcMonitorFx.Heat(100 - d.Percent, 40, 85)) : null;
+    }
+    private void DrawOver(int[] f, double t) { Overlay.Bar(f, _bar); if (Games.Now is { } g) Overlay.Game(f, g, t, Games.BombFor); }
+
+    /// <summary>After changing whose legends or which shape the keyboard has.</summary>
+    public void ApplyLegends() { Keyboard.Legends.Use(Config.Legends, Config.Shape); ShowEffect(); }
+
     public void SetBrightness(int v) { Config.Brightness = Lights.Brightness = Math.Clamp(v, 0, 100); SaveSoon(); }
     /// <summary>What the lamps look at: the screen or, with other effects, the keyboard's colours.</summary>
     public int[] RoomPicture() => Lights.Picture is { } p ? Rim.Dim(p, Config.Brightness) : Rim.FromBands(OpenRgb.Bands(Lights.Frame, Config.Brightness));
@@ -295,6 +316,7 @@ internal sealed partial class Controller : IDisposable
             obs = Obs.Connected ? new { recording = Obs.Recording, streaming = Obs.Streaming, scenes = Obs.Scenes } : null,
             profiles = names, profile = _active.Name, brightness = Config.Brightness,
             devices = Devices.States.Select(d => new { id = d.Id, kind = d.Kind.ToString(), text = d.Short, name = d.Name, percent = d.Percent, charging = d.Charging, online = d.Online }),
+            song = Scripts.NowPlaying() ?? "",
             pc = new { cpu = pc.Cpu, gpu = pc.Gpu, ram = pc.Ram, temp = pc.GpuTemp },
         });
     }
@@ -308,6 +330,7 @@ internal sealed partial class Controller : IDisposable
             case "brillo": OwnAction(new KeyAction { Kind = ActionKind.Brillo, Value = value }); break;
             case "sonido": OwnAction(new KeyAction { Kind = ActionKind.Sonido, Value = value }); break;
             case "obs": Obs.Do(value); break;
+            case "spotify": Scripts.ToSpotify(value); break;
             case "abrir": OpenPage?.Invoke(value); break;
         }
     }
@@ -322,7 +345,7 @@ internal sealed partial class Controller : IDisposable
     public void Dispose()
     {
         _stop.Set(); _thread.Join(3000);
-        _end.Cancel(); Obs.Dispose(); _buttons.Dispose(); Deck.Dispose(); Room.Dispose(); Rgb.Dispose(); Devices.Dispose();
+        _end.Cancel(); Updates.Dispose(); Games.Dispose(); Obs.Dispose(); _buttons.Dispose(); Deck.Dispose(); Room.Dispose(); Rgb.Dispose(); Devices.Dispose();
         Disconnect(restoreKeys: true);
         Lights.Dispose(); Pc.Stop();
         SaveNow();

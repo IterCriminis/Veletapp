@@ -28,6 +28,18 @@ internal static class Net
         return Encoding.UTF8.GetString(all.GetBuffer(), 0, (int)all.Length);
     }
 
+    /// <summary>A big file, saying how much has arrived.</summary>
+    public static async Task<byte[]> Bytes(string url, int max, Action<int> progress)
+    {
+        if (!url.StartsWith("https://")) throw new IOException("la dirección no empieza por https://");
+        using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(20)); using var r = await Client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, stop.Token).ConfigureAwait(false);
+        if (!r.IsSuccessStatusCode) throw new IOException($"la web contesta {(int)r.StatusCode}"); long all = r.Content.Headers.ContentLength ?? 0; int said = -1;
+        await using var s = await r.Content.ReadAsStreamAsync(stop.Token).ConfigureAwait(false); var o = new MemoryStream(); var b = new byte[131072]; int n;
+        while ((n = await s.ReadAsync(b, stop.Token).ConfigureAwait(false)) > 0)
+        { o.Write(b, 0, n); if (o.Length > max) throw new IOException("es demasiado grande"); int p = all > 0 ? (int)(o.Length * 100 / all) : 0; if (p / 5 != said / 5 || said < 0) progress(said = p); }
+        return o.ToArray();
+    }
+
     /// <summary>The file itself, when what was pasted is the page that shows it.</summary>
     internal static string Direct(string url)
     {

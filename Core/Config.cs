@@ -145,6 +145,15 @@ internal sealed class Config
     public Dictionary<string, Devices.FirmwareRecord> Firmware { get; set; } = new();
     /// <summary>The drawing chosen by hand for a device, by its name.</summary>
     public Dictionary<string, string> Looks { get; set; } = new();
+    /// <summary>The first-steps page has been seen.</summary>
+    public bool Welcomed { get; set; }
+    public DateTime UpdateChecked { get; set; } public string UpdateTold { get; set; } = "";
+    /// <summary>Whose legends the keyboard has: "" = Windows' current layout. And its shape: 0 the usual there, 1 tall Enter, 2 lying Enter.</summary>
+    public string Legends { get; set; } = ""; public int Shape { get; set; }
+    /// <summary>What each third of the F row shows over any effect; "" = nothing.</summary>
+    public string[] Bar { get; set; } = { "", "", "" };
+    /// <summary>Lights that tell how the game is going, in those that say.</summary>
+    public bool GameLights { get; set; } = true; public int GamePort { get; set; } = 47824; public string GameKey { get; set; } = "";
     public bool PadOnRight { get; set; } = true;
     /// <summary>The keyboard says itself on which side the numpad is.</summary>
     public bool PadAuto { get; set; } = true;
@@ -248,6 +257,9 @@ internal sealed class Config
         if (c.Mouse.Steps is not { Count: > 0 }) c.Mouse.Steps = new() { 800, 1600, 3200 };
         c.Language ??= ""; c.Firmware = (c.Firmware ?? new()).Where(x => x.Value is { Version: not null, Latest: not null, Name: not null }).ToDictionary(x => x.Key, x => x.Value); c.Sound.Models = (c.Sound.Models ?? new()).Where(x => x.Value is { Length: > 0 }).ToDictionary(x => x.Key, x => x.Value); c.Looks = (c.Looks ?? new()).Where(x => x.Value is not null).ToDictionary(x => x.Key, x => x.Value); c.HueBridge ??= ""; c.HueKey ??= "";
         c.Mouse.Dpi = Math.Clamp(c.Mouse.Dpi, 100, 32000);
+        c.Legends ??= ""; c.UpdateTold ??= ""; if (c.Bar is not { Length: 3 }) c.Bar = new[] { "", "", "" }; for (int i = 0; i < 3; i++) c.Bar[i] ??= "";
+        if (!fresh && !text.Contains("\"Welcomed\"")) c.Welcomed = true;                    // was here before that page existed
+        if (string.IsNullOrEmpty(c.GameKey)) c.GameKey = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
         if (string.IsNullOrEmpty(c.StreamDeckKey)) c.StreamDeckKey = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
         if (fresh && c.Ambilight.Games.Count == 0) c.Ambilight.Games.Add(AmbilightGame.Diablo4());
         c.Brightness = Math.Clamp(c.Brightness, 0, 100);
