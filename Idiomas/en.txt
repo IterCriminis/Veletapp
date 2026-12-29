@@ -1652,8 +1652,8 @@ Encima de cualquier efecto: cuantas más teclas encendidas, más alto. En rojo, 
   Over any effect: the more keys lit, the higher the figure. Red means watch out.
 Luces según la partida
   Lights that follow the match
-Vida en F1 a F12, munición o maná en los números, la bomba en el numérico, y todo el teclado si te ciegan o te quemas.
-  Health on F1 to F12, ammo or mana on the numbers, the bomb on the numpad, and the whole keyboard when you are flashed or burning.
+Vida, combustible o marcador en F1 a F12. Munición, maná, turbo o potencia en los números. Todo el teclado si te ciegan, te quemas o hay gol.
+  Health, fuel or score on F1 to F12. Ammo, mana, boost or throttle on the numbers. The whole keyboard when you are blinded, on fire or there is a goal.
 Counter-Strike 2 y Dota 2
   Counter-Strike 2 and Dota 2
 Preparar
@@ -1694,6 +1694,16 @@ Un perfil para cada juego o para cada tipo de juego.
   A profile for each game or for each kind of game.
 En los demás juegos
   In every other game
+No encuentro Rocket League en este PC.
+  I can't find Rocket League on this PC.
+Listo: Rocket League. Reinicia el juego si está abierto.
+  Done: Rocket League. Restart the game if it is open.
+Activa en sus ajustes el sistema oficial de datos del juego. El turbo solo sale si el juego lo envía.
+  Turns on the game's official data feed in its settings. Boost only shows if the game sends it.
+Avión: combustible, potencia y fuerza G. Tanque: tripulación y munición a mano.
+  Plane: fuel, throttle and G-force. Tank: crew and ready ammo.
+Recibiendo datos de {0}.
+  Receiving data from {0}.
 Recibiendo datos de {0}: vida {1} %.
   Receiving data from {0}: health {1}%.
 Última partida: {0}.
