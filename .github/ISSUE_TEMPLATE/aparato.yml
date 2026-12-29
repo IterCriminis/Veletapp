@@ -1,0 +1,16 @@
+name: Mi aparato no funciona o quiero que se reconozca
+description: Problems with a device, or a new one to support
+labels: [aparato]
+body:
+  - type: input
+    id: modelo
+    attributes: { label: Modelo exacto, description: "El de la caja o la web del fabricante, y si va por cable, receptor o Bluetooth." }
+    validations: { required: true }
+  - type: textarea
+    id: pasa
+    attributes: { label: Qué esperabas y qué ha pasado }
+    validations: { required: true }
+  - type: textarea
+    id: informe
+    attributes: { label: Informe, description: "En Veletapp: Ajustes, Informe para pedir ayuda, Copiar. Pégalo aquí.", render: text }
+    validations: { required: true }
