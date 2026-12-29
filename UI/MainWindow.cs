@@ -84,12 +84,12 @@ internal sealed partial class MainWindow : Window
         Content = root; StateChanged += (_, _) => root.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);       // maximized windows hang over the edge
 
         SourceInitialized += (_, _) => { int dark = 1; DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(this).Handle, 20, ref dark, 4); };
-        c.Changed += Refresh; c.Devices.Changed += Refresh; c.Room.Changed += Refresh; c.KeyPressed += id => Dispatcher.BeginInvoke(() => { if (_at == "teclas" && !_c.Recording) PickKey(id); });
+        c.Changed += Refresh; c.Devices.Changed += Refresh; c.Room.Changed += Refresh; c.Updates.Changed += () => Dispatcher.BeginInvoke(() => { if (_at is "ajustes" or "inicio") { double y = _scroll.VerticalOffset; Go(_at); Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => _scroll.ScrollToVerticalOffset(y)); } }); c.KeyPressed += id => Dispatcher.BeginInvoke(() => { if (_at == "teclas" && !_c.Recording) PickKey(id); });
         _timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(50) };
         int n = 0; _timer.Tick += (_, _) => { if (_hero.Visibility == Visibility.Visible) { _keys.Tick(); if (n % 2 == 0) halo.InvalidateVisual(); } foreach (var a in _alive) if (a is KeyboardView k) k.Tick(); else if (n % 2 == 0) a.InvalidateVisual(); if (++n % 10 == 0) { ShowStatus(); _live?.Invoke(); } };
         IsVisibleChanged += (_, _) => { if (IsVisible) _timer.Start(); else _timer.Stop(); };        // hidden = no work
         Closing += (_, e) => { if (!((App)Application.Current).Leaving) { e.Cancel = true; Hide(); } };
-        Go("inicio"); ShowStatus(); ShowBatteries();
+        Go(c.Config.Welcomed ? "inicio" : "bienvenida"); ShowStatus(); ShowBatteries();
     }
 
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr h, int what, ref int value, int size);
@@ -131,6 +131,7 @@ internal sealed partial class MainWindow : Window
     public void Go(string id)
     {
         if (id == "dispositivos") id = "aparatos";
+        if (id == "bienvenida") { WelcomePage(); return; }
         if (!_nav.ContainsKey(id)) id = "inicio";
         bool moved = _at != id; if (moved) { if (_at != "") { _places[_at] = _scroll.VerticalOffset; if (!_travelling) { _back.Push(_at); _forward.Clear(); } } _scroll.ScrollToTop(); }
         _at = id; _live = null; _alive.Clear(); _keys.Pick = null; _keys.Chosen = null; _page.Children.Clear();
@@ -163,7 +164,7 @@ internal sealed partial class MainWindow : Window
         _c.Config.Language = language; _c.SaveSoon(); L.Use(language);
         void Again(DependencyObject o) { if (o is Words w) w.Again(); foreach (var x in LogicalTreeHelper.GetChildren(o)) if (x is DependencyObject d) Again(d); }
         Again((DependencyObject)Content); foreach (var p in Pages) Theme.Name(_nav[p.Id], p.Name);
-        _keys.Again(); _warned = ""; ShowStatus(); ShowBatteries(); Tray?.Invoke(); Go(_at);
+        _keys.Again(); _warned = ""; ShowStatus(); ShowBatteries(); Tray?.Invoke(); Go(_at == "" ? "bienvenida" : _at);
     }
 
     private bool _refreshing;
@@ -175,7 +176,7 @@ internal sealed partial class MainWindow : Window
         {
             _refreshing = false; ShowStatus(); ShowBatteries();
             bool busy = IsKeyboardFocusWithin && System.Windows.Input.Keyboard.FocusedElement is TextBox or ComboBox or ComboBoxItem || System.Windows.Input.Mouse.LeftButton == System.Windows.Input.MouseButtonState.Pressed;
-            if (!busy && _at is "inicio" or "aparatos" or "luces" or "baterias" or "raton" or "sonido" or "casa" or "perfiles" && !busy) Go(_at);
+            if (!busy && _at is "inicio" or "aparatos" or "luces" or "baterias" or "raton" or "sonido" or "casa" or "perfiles" && !busy) Go(_at); else if (_at == "" && !busy) _live?.Invoke();
         });
     }
 

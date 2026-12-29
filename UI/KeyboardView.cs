@@ -13,7 +13,7 @@ namespace Veletapp.UI;
 /// <summary>The keyboard as it looks right now. With <see cref="Pick"/> set, keys can be chosen.</summary>
 internal sealed class KeyboardView : FrameworkElement
 {
-    private readonly Controller _c; private IReadOnlyList<PhysicalKey> _keys = Array.Empty<PhysicalKey>(); private (bool Right, bool Pad, bool Dial, bool DialRight) _build;
+    private readonly Controller _c; private IReadOnlyList<PhysicalKey> _keys = Array.Empty<PhysicalKey>(); private (bool Right, bool Pad, bool Dial, bool DialRight, int Edition) _build;
     private readonly Dictionary<(int, bool), FormattedText> _labels = new(); private double _labelScale;
     private static readonly Brush Body = Theme.B("#0D1322");
     private static readonly Pen Selected = Pen("#FFFFFF", 2.5), Hover = Pen("#9AA7C2", 1.5), Outline = Pen("#33415F", 1);
@@ -28,8 +28,8 @@ internal sealed class KeyboardView : FrameworkElement
 
     /// <summary>Takes the keyboard's own word for what is plugged into it. Call before redrawing.</summary>
     public void Tick() { if (_build != Now) { Assemble(); InvalidateMeasure(); } InvalidateVisual(); }
-    private (bool, bool, bool, bool) Now => (_c.Config.PadOnRight, _c.HasPad, _c.HasDial, _c.DialOnRight);
-    private void Assemble() { _build = Now; _keys = _build.Pad ? KeyMap.Board(_build.Right) : KeyMap.Board(true).Where(k => !k.Numpad).ToList(); }
+    private (bool, bool, bool, bool, int) Now => (_c.Config.PadOnRight, _c.HasPad, _c.HasDial, _c.DialOnRight, KeyMap.Edition);
+    private void Assemble() { _build = Now; _labels.Clear(); _keys = _build.Pad ? KeyMap.Board(_build.Right) : KeyMap.Board(true).Where(k => !k.Numpad).ToList(); }
 
     // In key units. The dial's module sits behind the top edge, over the main block.
     private const double Pad = 0.45, DockWidth = 5.2, DockRise = 1.55;

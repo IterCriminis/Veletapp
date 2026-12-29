@@ -65,6 +65,22 @@ internal sealed partial class MainWindow
         }
         s.Children.Add(Theme.Setting("Anillo lateral", Theme.Switch(_c.Config.Ring, v => { _c.Config.Ring = v; Changed(); }), "Las luces del borde copian las teclas que tienen al lado."));
         Add(Theme.Card(s, "Ajustes", $"Del perfil «{_c.Active.Name}»."));
+
+        // Over any effect: figures on the F row, and how the game is going.
+        var c = _c.Config; var over = new StackPanel();
+        for (int i = 0; i < 3; i++) { int n = i; over.Children.Add(Theme.Setting(new[] { "F1 a F4", "F5 a F8", "F9 a F12" }[i], Theme.Combo(Overlay.Figures, c.Bar[i], v => { c.Bar[n] = v; _c.SaveSoon(); }))); }
+        Add(Theme.Card(over, "Datos en la fila de arriba", "Encima de cualquier efecto: cuantas más teclas encendidas, más alto. En rojo, atención."));
+
+        var games = new StackPanel(); var said = Theme.Text("", 13, Theme.Dim);
+        games.Children.Add(Theme.Setting("Luces según la partida", Theme.Switch(c.GameLights, v => { c.GameLights = v; _c.SaveSoon(); }), "Vida en F1 a F12, munición o maná en los números, la bomba en el numérico, y todo el teclado si te ciegan o te quemas."));
+        games.Children.Add(Theme.Setting("Counter-Strike 2 y Dota 2", Theme.Button("Preparar", () =>
+        {
+            try { var done = _c.Games.Prepare(); said.Text = done.Count == 0 ? "No los encuentro en Steam en este PC." : $"Listo: {string.Join(", ", done.Distinct())}. Reinicia el juego si está abierto." + (done.Contains("Dota 2") ? " En Dota 2 añade -gamestateintegration a sus parámetros de lanzamiento, en Steam." : ""); }
+            catch (Exception ex) { said.Text = "No se ha podido preparar: " + ex.Message; }
+        }), "Deja un archivo de texto en la carpeta del juego para que avise a Veletapp. Es el sistema oficial de Valve, no una trampa."));
+        games.Children.Add(Theme.Setting("League of Legends", Theme.Text("No necesita nada", 13, Theme.Dim)));
+        games.Children.Add(said); if (_c.Games.Problem is { } trouble) said.Text = "Problema: " + trouble;
+        Add(Theme.Card(games, "Juegos", "Solo pueden hacerlo los juegos que cuentan cómo va la partida."));
     }
 
     private string _brush = "#FF7A2F";
@@ -480,11 +496,12 @@ internal sealed partial class MainWindow
         Add(Theme.Card(Theme.Column(
             Theme.Setting("Abrir al iniciar Windows", Theme.Switch(Autostart.On, v => Autostart.On = v)),
             Theme.Setting("Empezar escondida junto al reloj", Theme.Switch(c.StartHidden, v => { c.StartHidden = v; _c.SaveSoon(); }), "Solo cuando la abre Windows."),
-            Theme.Setting("Consultar internet", Theme.Row(Theme.With(Theme.Button("Mirar ahora", () => { _c.Devices.Firmware.Check(true); Go("aparatos"); }), b => b.Margin = new Thickness(0, 0, 14, 0)), Theme.Switch(c.Online, v => { c.Online = v; _c.SaveSoon(); })), "Una vez al día, si hay firmware nuevo para tus aparatos, y las mediciones de tus auriculares. No envía datos tuyos."),
+            Theme.Setting("Consultar internet", Theme.Row(Theme.With(Theme.Button("Mirar ahora", () => { _c.Devices.Firmware.Check(true); Go("aparatos"); }), b => b.Margin = new Thickness(0, 0, 14, 0)), Theme.Switch(c.Online, v => { c.Online = v; _c.SaveSoon(); })), "Una vez al día, si hay firmware nuevo para tus aparatos u otra versión de Veletapp, y las mediciones de tus auriculares. No envía datos tuyos."),
             Theme.Setting("Idioma", Theme.Combo(L.All.Prepend(("", "El de Windows")).ToArray(), c.Language, Speak))), "Inicio"));
-        Add(Theme.Card(Theme.Column(
+        var board = Theme.Column(
             Theme.Setting("Teclado numérico", Theme.Combo(new[] { (0, "Automático"), (1, "A la derecha"), (2, "A la izquierda") }, c.PadAuto ? 0 : c.PadOnRight ? 1 : 2, v => { c.PadAuto = v == 0; if (v != 0) c.PadOnRight = v == 1; _c.ShowEffect(); _c.SaveSoon(); })),
-            Theme.Setting("Luces de Bloq Mayús y Bloq Num", Theme.Switch(c.Indicators, _c.SetIndicators))), "Teclado"));
+            Theme.Setting("Luces de Bloq Mayús y Bloq Num", Theme.Switch(c.Indicators, _c.SetIndicators)));
+        LegendSettings(board); Add(Theme.Card(board, "Teclado"));
         if (_c.GameKeys() is int mask)
         {
             var g = new StackPanel(); int now = mask;
@@ -508,12 +525,13 @@ internal sealed partial class MainWindow
         Add(Theme.Card(Theme.Column(
             Theme.Setting("Avisar si la gráfica se calienta", Theme.Switch(c.GpuAlert, v => { c.GpuAlert = v; _c.SaveSoon(); }), "La fila F1-F12 parpadea en rojo sobre cualquier efecto."),
             Theme.Setting("A partir de", Theme.Slider(60, 95, c.GpuAlertTemp, 1, v => $"{v:0} °C", v => { c.GpuAlertTemp = (int)v; _c.SaveSoon(); })), temp), "Temperatura"));
-        var said = Theme.Text("", 13, Theme.Dim); string version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "";
+        var said = Theme.Text("", 13, Theme.Dim);
         var help = new StackPanel();
         help.Children.Add(Theme.Setting("Informe para pedir ayuda", Theme.Button("Copiar", () => { try { Clipboard.SetText(Report.Build(_c)); said.Text = "Copiado. No lleva tu nombre, los programas que usas ni los nombres de tus dispositivos Bluetooth."; } catch (Exception ex) { said.Text = "No se ha podido copiar: " + ex.Message; } }), "Los aparatos que reconoce y el registro de hoy, sin datos personales."));
         if (Report.Repo != "") help.Children.Add(Theme.Setting("Página del proyecto", Theme.Button("Abrir GitHub", () => Process.Start(new ProcessStartInfo("https://github.com/" + Report.Repo) { UseShellExecute = true })), "Versiones nuevas, dudas y fallos."));
         help.Children.Add(Theme.Setting("Carpeta de datos", Theme.Button("Abrir", () => Process.Start(new ProcessStartInfo(Paths.Data) { UseShellExecute = true })), "Tus ajustes, imágenes y registro. Cópiala para llevártelos a otro PC.")); help.Children.Add(said);
-        Add(Theme.Card(help, "Ayuda", "Veletapp " + version));
+        help.Children.Insert(0, Theme.Setting("Primeros pasos", Theme.Button("Abrir", () => Go("bienvenida")), "La página que salió la primera vez."));
+        help.Children.Insert(0, VersionSetting()); Add(Theme.Card(help, "Ayuda"));
         _live = () => temp.Text = _c.Pc.Read().GpuTemp is double t ? $"Ahora mismo: {t:0} °C" : "Sin datos: " + (_c.Pc.GpuProblem ?? "esperando");
         _live();
     }

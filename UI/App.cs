@@ -25,6 +25,8 @@ namespace Veletapp
             int order = Array.IndexOf(args, "--orden");
             if (order >= 0) { if (order + 1 < args.Length && !first) Scripts.SendOrder(args[order + 1], order + 2 < args.Length ? args[order + 2] : ""); return; }
             bool leave = Array.IndexOf(args, "--cerrar") >= 0;
+            // The one before is still closing when a new version takes over.
+            if (!first && Array.IndexOf(args, "--tras-actualizar") >= 0) try { first = only.WaitOne(20_000); } catch (AbandonedMutexException) { first = true; }
             if (!first) { (leave ? quit : show).Set(); return; }
             if (leave) return;
             Log.Start();
@@ -62,7 +64,7 @@ namespace Veletapp.UI
         {
             base.OnStartup(e);
             Theme.Apply(this); if (SystemParameters.PrimaryScreenHeight > 100) Lighting.Rim.Ratio = SystemParameters.PrimaryScreenWidth / SystemParameters.PrimaryScreenHeight;
-            var cfg = Config.Load(); L.Use(cfg.Language); _c = new Controller(cfg); _w = new MainWindow(_c); _tray = new Tray(_c, Open, Leave); _w.Tray = _tray.Draw;
+            var cfg = Config.Load(); L.Use(cfg.Language); Keyboard.Legends.Use(cfg.Legends, cfg.Shape); _c = new Controller(cfg); _w = new MainWindow(_c); _tray = new Tray(_c, Open, Leave); _w.Tray = _tray.Draw;
             _c.OpenPage += p => Dispatcher.BeginInvoke(() => { _w.Go(p); Open(); });
             new Thread(() => { while (_show.WaitOne()) Dispatcher.BeginInvoke(Open); }) { IsBackground = true }.Start();
             new Thread(() => { _quit.WaitOne(); Dispatcher.BeginInvoke(Leave); }) { IsBackground = true }.Start();
@@ -83,6 +85,13 @@ namespace Veletapp.UI
         }
 
         private void Open() { _w.Show(); if (_w.WindowState == WindowState.Minimized) _w.WindowState = WindowState.Normal; _w.Activate(); }
+
+        /// <summary>Puts the new version in place, starts it and leaves.</summary>
+        internal async void Update()
+        {
+            if (!await _c.Updates.Install()) return;
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "--tras-actualizar") { UseShellExecute = false }); Leave();
+        }
 
         private void Leave()
         {
@@ -108,6 +117,7 @@ namespace Veletapp.UI
             c.Devices.Changed += () => Application.Current?.Dispatcher.BeginInvoke(Draw);
             c.Devices.Low += d => Application.Current?.Dispatcher.BeginInvoke(() => _main.ShowBalloonTip(5000, L.T("Batería baja"), L.T(d.Text), Forms.ToolTipIcon.Warning));
             c.Devices.Firmware.Found += r => Application.Current?.Dispatcher.BeginInvoke(() => _main.ShowBalloonTip(8000, L.T("Firmware nuevo"), L.T($"{r.Name}: {r.Latest}, tienes el {r.Version}. Está en Veletapp → Todos los aparatos."), Forms.ToolTipIcon.Info));
+            c.Updates.Found += r => Application.Current?.Dispatcher.BeginInvoke(() => _main.ShowBalloonTip(8000, L.T("Veletapp " + r.Version), L.T("Hay una versión nueva. Puedes instalarla desde Ajustes."), Forms.ToolTipIcon.Info));
             c.Sound.NeedsTick += n => Application.Current?.Dispatcher.BeginInvoke(() => _main.ShowBalloonTip(8000, L.T("Auriculares nuevos"), L.T(n + ": márcalos una vez en Equalizer APO para que tengan ecualizador. Está en Veletapp → Auriculares."), Forms.ToolTipIcon.Info));
             Draw();
         }

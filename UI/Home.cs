@@ -71,6 +71,7 @@ internal sealed partial class MainWindow
         Fact(3, "Baterías", Theme.Text(low > 0 ? low == 1 ? "1 baja" : low + " bajas" : many == 0 ? "En reposo" : "Todas bien", 21, low > 0 ? Theme.Red : Theme.Ink, FontWeights.SemiBold, false), Theme.Bare(Theme.Text("Ver todas", 13, Theme.Dim, wrap: false), "Ver todas las baterías", () => Go("baterias")));
         Add(now);
 
+        if (c.Updates.New is not null) Add(Theme.Card(VersionSetting()));
         var quick = new[] { EffectKind.Ambilight, EffectKind.Fuego, EffectKind.Ola, EffectKind.Musica }.ToList(); if (!quick.Contains(light.Effect)) quick[3] = light.Effect;
         var tiles = quick.Select(k => (UIElement)EffectTile(k, Controller.Effects.First(e => e.Kind == k).Name, null, k == light.Effect, () => { light.Effect = k; c.ShowEffect(); c.SaveSoon(); Go("inicio"); }, 84)).ToList();
         var more = new Border { CornerRadius = new CornerRadius(12), Background = Theme.Panel, Height = 84, Child = Theme.With(Theme.Text("Todos los efectos", 14, weight: FontWeights.SemiBold), t => { t.VerticalAlignment = VerticalAlignment.Bottom; t.Margin = new Thickness(13, 0, 10, 10); }) };
@@ -138,6 +139,8 @@ internal sealed partial class MainWindow
         Add(Theme.Card(Theme.Column(
             Theme.Setting("Logitech", new TextBlock(), "Ratones, teclados y auriculares con receptor Lightspeed, Unifying o Bolt, con cable o por Bluetooth. De los auriculares PRO X 2 y similares, la batería y el apagado automático."),
             Theme.Setting("Corsair", new TextBlock(), "Más de cien ratones y teclados, los Virtuoso, HS80, HS70 y Void. De los modelos anteriores a 2019 solo se manejan las luces."),
+            Theme.Setting("Razer", new TextBlock(), "Ratones y teclados: batería, sensibilidad, frecuencia y luces."),
+            Theme.Setting("SteelSeries", new TextBlock(), "La batería de los auriculares Arctis inalámbricos y de los ratones Aerox y Prime."),
             Theme.Setting("Los demás", new TextBlock(), "La batería, si el aparato se la da a Windows, y el ecualizador en cualquier auricular.")), "Qué reconoce", "Conéctalo y aparece solo en menos de un minuto."));
 
         void Row(string name, string maker, DeviceKind kind, bool on, DeviceState? s, UIElement? control, string? note, FirmwareRecord? fw = null)
