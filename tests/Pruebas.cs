@@ -1,8 +1,10 @@
 using System;using System.IO;using System.Linq;using System.Net;using System.Net.Sockets;using System.Net.WebSockets;using System.Text;using System.Threading;using System.Threading.Tasks;using System.Collections.Generic;
 using Veletapp.Core;using Veletapp.Keyboard;using Veletapp.Lighting;using Veletapp.Devices;using Veletapp.StreamDeck;
 static class P{static int bad;static void T(string n,bool ok,object? x=null){Console.WriteLine((ok?"OK   ":"FAIL ")+n+" "+x);if(!ok)bad++;}
+/// Espera a que algo ocurra, hasta 10 s: un equipo lento no es un fallo.
+static async Task Hasta(Func<bool> listo){for(int i=0;i<100&&!listo();i++)await Task.Delay(100);}
 static string Idioma(){var d=new System.IO.DirectoryInfo(Environment.CurrentDirectory);while(d is not null){foreach(var p in new[]{"Idiomas/en.txt","Veletapp/Idiomas/en.txt"}){var f=System.IO.Path.Combine(d.FullName,p);if(System.IO.File.Exists(f))return f;}d=d.Parent;}throw new Exception("en.txt");}
-static async Task<int> Main(){
+static async Task<int> Main(){ ThreadPool.SetMinThreads(32,32);
  T("sin luces repetidas",KeyMap.Main.Concat(KeyMap.Pad).GroupBy(k=>k.Led).All(g=>g.Count()==1),KeyMap.Board(true).Count);
  var board=KeyMap.Board(true); var over=(from a in board from b in board where a.Id<b.Id&&a.X<b.X+b.W-.01&&b.X<a.X+a.W-.01&&a.Y<b.Y+b.H-.01&&b.Y<a.Y+a.H-.01 select a.Name+"/"+b.Name).ToList(); T("teclas sin solaparse",over.Count==0,string.Join(",",over));
  T("dentro del tablero",board.All(k=>k.X>=0&&k.X+k.W<=KeyMap.Width+.001&&k.Y+k.H<=KeyMap.Height));
@@ -34,12 +36,12 @@ static async Task<int> Main(){
  var h=SmartLights.ParseHue("{\"1\":{\"state\":{\"xy\":[0,0]},\"name\":\"Tira\"},\"2\":{\"state\":{\"on\":true},\"name\":\"Blanca\"}}","192.168.1.2",out bool rj);T("Hue",h.Count==1&&!rj);SmartLights.ParseHue("[{\"error\":{}}]","1.1.1.1",out rj);T("Hue sin permiso",rj);
  var (hx,hy)=HueLamp.Xy(0xFF0000);T("rojo en Hue",Math.Abs(hx-.64)<.01&&Math.Abs(hy-.33)<.01);T("solo red de casa",SmartLights.IsHome(IPAddress.Parse("192.168.1.3"))&&!SmartLights.IsHome(IPAddress.Parse("8.8.8.8")));
  {var L=new TcpListener(IPAddress.Loopback,0);L.Start();var seen=new List<string>();_=Task.Run(async()=>{using var t=await L.AcceptTcpClientAsync();var rd=new StreamReader(t.GetStream());while(await rd.ReadLineAsync() is {} s){lock(seen)seen.Add(s);if(s.Contains("set_music")){int p=int.Parse(s.Split(',').Last().TrimEnd(']','}'));using var m=new TcpClient();await m.ConnectAsync("127.0.0.1",p);var r2=new StreamReader(m.GetStream());while(await r2.ReadLineAsync() is {} z)lock(seen)seen.Add("M "+z);}}});
-  using var lamp=new YeeLamp(new SmartLight{Address=L.LocalEndpoint.ToString()!,Name="t"}){Color=0x800000};await Task.Delay(900);lamp.Color=0x00FF00;await Task.Delay(500);lock(seen)T("Yeelight modo rápido",seen.Any(s=>s.StartsWith("M ")&&s.Contains("set_rgb")&&s.Contains((0xFF0000).ToString()))&&seen.Any(s=>s.Contains((0x00FF00).ToString()+",")),seen.Count);}
+  using var lamp=new YeeLamp(new SmartLight{Address=L.LocalEndpoint.ToString()!,Name="t"}){Color=0x800000};await Hasta(()=>{lock(seen)return seen.Any(s=>s.StartsWith("M ")&&s.Contains("set_rgb"));});lamp.Color=0x00FF00;await Hasta(()=>{lock(seen)return seen.Any(s=>s.Contains((0x00FF00).ToString()+","));});lock(seen)T("Yeelight modo rápido",seen.Any(s=>s.StartsWith("M ")&&s.Contains("set_rgb")&&s.Contains((0xFF0000).ToString()))&&seen.Any(s=>s.Contains((0x00FF00).ToString()+",")),seen.Count);}
  T("batería por voltaje",LogitechDevice.FromMillivolts(4186)==100&&LogitechDevice.FromMillivolts(3811)==50&&LogitechDevice.FromMillivolts(3000)==0);
 
 
  System.Runtime.InteropServices.NativeLibrary.SetDllImportResolver(typeof(Config).Assembly,(n,_,_)=>n=="winsqlite3"?System.Runtime.InteropServices.NativeLibrary.Load("/usr/lib/x86_64-linux-gnu/libsqlite3.so.0"):0);
- {using var cs=new CancellationTokenSource();string? got=null;Scripts.Listen((x,y)=>got=x+"="+y,cs.Token,"vt-prueba");await Task.Delay(200);bool sent=Scripts.SendOrder("efecto","Fuego","vt-prueba");await Task.Delay(200);bool again=Scripts.SendOrder("sonido","","vt-prueba");await Task.Delay(200);T("órdenes desde scripts",sent&&again&&got=="sonido=",got);cs.Cancel();}
+ {using var cs=new CancellationTokenSource();string? got=null;Scripts.Listen((x,y)=>got=x+"="+y,cs.Token,"vt-prueba");await Task.Delay(200);bool sent=Scripts.SendOrder("efecto","Fuego","vt-prueba");await Hasta(()=>got=="efecto=Fuego");bool again=Scripts.SendOrder("sonido","","vt-prueba");await Hasta(()=>got=="sonido=");T("órdenes desde scripts",sent&&again&&got=="sonido=",$"{sent} {again} {got}");cs.Cancel();}
  T("orden de script",Scripts.Command("\"C:\\a b.ps1\" uno").Args.EndsWith("-File \"C:\\a b.ps1\" uno")&&Scripts.Command("x.py").File=="py.exe");
  T("CRC del ratón",MousePage.Crc(Encoding.ASCII.GetBytes("123456789"))==0x29B1);
  {var d=new byte[255];Array.Fill(d,(byte)0xFF);d[0]=1;d[1]=1;d[2]=0;int[] st={800,3000,0,0,0};for(int i=0;i<5;i++){d[3+2*i]=(byte)st[i];d[4+2*i]=(byte)(st[i]>>8);}ushort c1=MousePage.Crc(d.AsSpan(0,253));d[253]=(byte)(c1>>8);d[254]=(byte)c1;var pg2=new MousePage{Sector=1,Data=d};var n=pg2.With(new[]{400,800,1600},2,500);
