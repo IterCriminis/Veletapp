@@ -1680,3 +1680,23 @@ Primeros pasos
   First steps
 La página que salió la primera vez.
   The page shown the first time.
+Vida, munición, maná o la bomba, en las luces del teclado.
+  Health, ammo, mana or the bomb, on the keyboard's lights.
+Partida en directo
+  Live match
+Color de la pantalla
+  Color of the screen
+Ambilight funciona en cualquier juego.
+  Ambilight works in any game.
+Sonido, ratón y teclas
+  Sound, mouse and keys
+Un perfil para cada juego o para cada tipo de juego.
+  A profile for each game or for each kind of game.
+En los demás juegos
+  In every other game
+Recibiendo datos de {0}: vida {1} %.
+  Receiving data from {0}: health {1}%.
+Última partida: {0}.
+  Last match: {0}.
+Todavía no ha llegado nada de ningún juego.
+  Nothing has arrived from any game yet.
