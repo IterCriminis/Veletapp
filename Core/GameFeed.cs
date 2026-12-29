@@ -15,15 +15,26 @@ using System.Threading.Tasks;
 namespace Veletapp.Core;
 
 /// <summary>How the game is going, from 0 to 1; negative = the game doesn't say.</summary>
-internal sealed record GameState(double Health, double Ammo = -1, double Mana = -1, double Flash = 0, double Burn = 0, bool Dead = false, bool Bomb = false);
+internal sealed record GameState(double Health, double Ammo = -1, double Mana = -1, double Flash = 0, double Burn = 0, bool Dead = false, bool Bomb = false)
+{
+    /// <summary>Goals of the blue and the orange team, and their colours.</summary>
+    public (int Blue, int Orange)? Score { get; init; }
+    public int BlueColor { get; init; } = Rocket.Blue; public int OrangeColor { get; init; } = Rocket.Orange;
+    /// <summary>What is left in the tank, and how hard it is being pushed (more than 1 = emergency power).</summary>
+    public double Fuel { get; init; } = -1; public double Throttle { get; init; } = -1;
+    public double Boost { get; init; } = -1; public double G { get; init; }
+    /// <summary>Seconds left in the match.</summary>
+    public double Left { get; init; } = -1; public bool Overtime { get; init; }
+}
 
 /// <summary>Listens to the games that tell how they are going by the means their own makers offer: Valve's
-/// game state integration (Counter-Strike 2, Dota 2) and Riot's local service (League of Legends).
+/// game state integration (Counter-Strike 2, Dota 2), Riot's local service (League of Legends), Psyonix's Stats API
+/// (Rocket League) and the page War Thunder serves on this PC.
 /// Nothing is read from the game's memory, so there is nothing for an anti-cheat to object to.</summary>
 internal sealed class GameFeed : IDisposable
 {
     private readonly Config _c; private readonly Func<string?> _front; private readonly CancellationTokenSource _stop = new(); private TcpListener? _door;
-    private volatile GameState? _last; private long _at, _bombAt; private readonly HttpClient _riot;
+    private volatile GameState? _last; private long _at, _bombAt, _goalAt = long.MinValue / 2; private volatile int _goal; private readonly HttpClient _riot;
     public string? Problem { get; private set; }
     public string Heard { get; private set; } = "";
 
@@ -32,16 +43,30 @@ internal sealed class GameFeed : IDisposable
         _c = c; _front = front;
         // Riot's service signs itself; it is only ever asked on this very PC and nothing secret is sent.
         _riot = new HttpClient(new HttpClientHandler { ServerCertificateCustomValidationCallback = (m, _, _, _) => m.RequestUri?.Host == "127.0.0.1" }) { Timeout = TimeSpan.FromSeconds(2) };
-        _ = Task.Run(Listen); _ = Task.Run(AskRiot);
+        _ = Task.Run(Listen); _ = Task.Run(AskRiot); _ = Task.Run(AskWarThunder); _ = Task.Run(FollowRocket);
     }
 
     /// <summary>Only while the game is in front and has spoken lately.</summary>
     public GameState? Now => _c.GameLights && _last is { } g && Environment.TickCount64 - Volatile.Read(ref _at) < 12_000 && IsGame(_front()) ? g : null;
     /// <summary>Seconds since the bomb was planted.</summary>
     public double BombFor => (Environment.TickCount64 - Volatile.Read(ref _bombAt)) / 1000.0;
-    internal static bool IsGame(string? program) => program is not null && (program.Equals("cs2", StringComparison.OrdinalIgnoreCase) || program.Equals("dota2", StringComparison.OrdinalIgnoreCase) || program.Equals("League of Legends", StringComparison.OrdinalIgnoreCase));
+    /// <summary>Seconds since the last goal, and the colour of who scored it.</summary>
+    public double GoalFor => (Environment.TickCount64 - Volatile.Read(ref _goalAt)) / 1000.0;
+    public int GoalColor => _goal;
+    internal static bool IsGame(string? program) => program is not null && Known.Contains(program);
+    private static readonly HashSet<string> Known = new(StringComparer.OrdinalIgnoreCase) { "cs2", "dota2", "League of Legends", "RocketLeague", "aces" };
+    private bool InFront(string program) => _c.GameLights && program.Equals(_front(), StringComparison.OrdinalIgnoreCase);
 
-    private void Take(GameState? g, string from) { if (g is { Bomb: true } && _last is not { Bomb: true }) Volatile.Write(ref _bombAt, Environment.TickCount64); _last = g; Volatile.Write(ref _at, Environment.TickCount64); if (Heard != from) { Heard = from; Log.Write("[Juegos] datos de " + from); } }
+    private void Take(GameState? g, string from) { if (g is { Bomb: true } && _last is not { Bomb: true }) Volatile.Write(ref _bombAt, Environment.TickCount64);
+        if (g is not null && Scored(_last, g) is { } color) { _goal = color; Volatile.Write(ref _goalAt, Environment.TickCount64); }
+        _last = g; Volatile.Write(ref _at, Environment.TickCount64); if (Heard != from) { Heard = from; Log.Write("[Juegos] datos de " + from); } }
+
+    /// <summary>The colour of the team that has just scored; null = nobody has.</summary>
+    internal static int? Scored(GameState? before, GameState now)
+    {
+        if (before?.Score is not { } a || now.Score is not { } b) return null;
+        return (b.Blue - a.Blue, b.Orange - a.Orange) switch { (1, 0) => now.BlueColor, (0, 1) => now.OrangeColor, _ => null };
+    }
 
     // ---- Valve ---------------------------------------------------------------------------------
 
@@ -76,9 +101,9 @@ internal sealed class GameFeed : IDisposable
         return key.Length >= 16 && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(given), Encoding.UTF8.GetBytes(key));
     }
 
-    private static JsonElement? At(JsonElement e, params string[] path) { foreach (string p in path) if (e.ValueKind != JsonValueKind.Object || !e.TryGetProperty(p, out e)) return null; return e; }
-    private static double Num(JsonElement e, double otherwise, params string[] path) => At(e, path) is { ValueKind: JsonValueKind.Number } v ? v.GetDouble() : otherwise;
-    private static string Str(JsonElement e, params string[] path) => At(e, path) is { ValueKind: JsonValueKind.String } v ? v.GetString()! : "";
+    internal static JsonElement? At(JsonElement e, params string[] path) { foreach (string p in path) if (e.ValueKind != JsonValueKind.Object || !e.TryGetProperty(p, out e)) return null; return e; }
+    internal static double Num(JsonElement e, double otherwise, params string[] path) => At(e, path) is { ValueKind: JsonValueKind.Number } v ? v.GetDouble() : otherwise;
+    internal static string Str(JsonElement e, params string[] path) => At(e, path) is { ValueKind: JsonValueKind.String } v ? v.GetString()! : "";
 
     /// <summary>What a message says and which game sent it; no state = in a menu, or watching somebody else.</summary>
     internal static (GameState?, string) Valve(string json)
@@ -105,7 +130,7 @@ internal sealed class GameFeed : IDisposable
         while (!_stop.IsCancellationRequested)
             try
             {
-                if (!_c.GameLights || !"League of Legends".Equals(_front(), StringComparison.OrdinalIgnoreCase)) { await Task.Delay(2000, _stop.Token); continue; }
+                if (!InFront("League of Legends")) { await Task.Delay(2000, _stop.Token); continue; }
                 Take(Riot(await _riot.GetStringAsync("https://127.0.0.1:2999/liveclientdata/activeplayer", _stop.Token)), "League of Legends"); await Task.Delay(300, _stop.Token);
             }
             catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
@@ -117,6 +142,63 @@ internal sealed class GameFeed : IDisposable
         using var d = JsonDocument.Parse(json); if (At(d.RootElement, "championStats") is not { } s || Num(s, 0, "maxHealth") is <= 0) return null;
         double life = Num(s, 0, "currentHealth") / Num(s, 1, "maxHealth"), max = Num(s, 0, "resourceMax");
         return new GameState(Math.Clamp(life, 0, 1), Mana: max > 0 ? Math.Clamp(Num(s, 0, "resourceValue") / max, 0, 1) : -1, Dead: life <= 0);
+    }
+
+    // ---- War Thunder ---------------------------------------------------------------------------
+
+    private readonly WarThunder _thunder = new();
+
+    private async Task AskWarThunder()
+    {
+        while (!_stop.IsCancellationRequested)
+            try
+            {
+                if (!InFront("aces")) { await Task.Delay(2000, _stop.Token); continue; }
+                string page = $"http://127.0.0.1:{_c.ThunderPort}/", dials = await _riot.GetStringAsync(page + "indicators", _stop.Token);
+                Take(_thunder.Read(dials, WarThunder.Flies(dials) ? await _riot.GetStringAsync(page + "state", _stop.Token) : "{}"), "War Thunder"); await Task.Delay(150, _stop.Token);
+            }
+            catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
+            catch { try { await Task.Delay(3000, _stop.Token); } catch { return; } }        // still loading
+    }
+
+    // ---- Rocket League -------------------------------------------------------------------------
+
+    private async Task FollowRocket()
+    {
+        while (!_stop.IsCancellationRequested)
+            try
+            {
+                if (!InFront("RocketLeague")) { await Task.Delay(2000, _stop.Token); continue; }
+                using var line = new TcpClient(AddressFamily.InterNetwork); await line.ConnectAsync(IPAddress.Loopback, _c.RocketPort, _stop.Token);
+                string me = Rocket.SteamPlayer(); var s = line.GetStream(); var bytes = new byte[16384]; var letters = new char[16384]; var utf = Encoding.UTF8.GetDecoder(); var heap = new StringBuilder();
+                while (true)
+                {
+                    int n = await s.ReadAsync(bytes, _stop.Token); if (n == 0) break;
+                    heap.Append(letters, 0, utf.GetChars(bytes, 0, n, letters, 0));
+                    foreach (string message in Rocket.Split(heap)) try { if (Rocket.Read(message, me, out var g)) Take(g, "Rocket League"); } catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException) { }
+                    if (heap.Length > 1_000_000) heap.Clear();
+                }
+                Take(null, "Rocket League"); await Task.Delay(2000, _stop.Token);
+            }
+            catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
+            catch { try { await Task.Delay(3000, _stop.Token); } catch { return; } }        // not prepared, or still loading
+    }
+
+    /// <summary>Asks Rocket League to tell how the match goes: it is off until its settings file says how often.</summary>
+    /// <returns>Whether the game is on this PC.</returns>
+    public bool PrepareRocket()
+    {
+        bool done = false; Exception? trouble = null;
+        foreach (string file in Rocket.Settings(Libraries()))
+            try
+            {
+                string text = ""; Encoding kind = new UTF8Encoding(false);
+                if (File.Exists(file)) using (var r = new StreamReader(file, kind, true)) { text = r.ReadToEnd(); kind = r.CurrentEncoding; }
+                var (now, port) = Rocket.TurnOn(text); if (now != text) { if (text != "" && !File.Exists(file + ".veletapp-copia")) File.Copy(file, file + ".veletapp-copia"); File.WriteAllText(file, now, kind); }
+                if (!done) _c.RocketPort = port; done = true; Log.Write("[Juegos] preparado Rocket League: " + file);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { trouble = ex; Log.Write("[Juegos] " + ex.Message); }
+        return done || trouble is null ? done : throw trouble;
     }
 
     // ---- telling Valve's games where we are ----------------------------------------------------

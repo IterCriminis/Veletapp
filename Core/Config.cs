@@ -153,7 +153,7 @@ internal sealed class Config
     /// <summary>What each third of the F row shows over any effect; "" = nothing.</summary>
     public string[] Bar { get; set; } = { "", "", "" };
     /// <summary>Lights that tell how the game is going, in those that say.</summary>
-    public bool GameLights { get; set; } = true; public int GamePort { get; set; } = 47824; public string GameKey { get; set; } = "";
+    public bool GameLights { get; set; } = true; public int GamePort { get; set; } = 47824; public int RocketPort { get; set; } = Rocket.Port; public int ThunderPort { get; set; } = 8111; public string GameKey { get; set; } = "";
     public bool PadOnRight { get; set; } = true;
     /// <summary>The keyboard says itself on which side the numpad is.</summary>
     public bool PadAuto { get; set; } = true;

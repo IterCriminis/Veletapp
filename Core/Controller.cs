@@ -211,7 +211,7 @@ internal sealed partial class Controller : IDisposable
         _bar = now;
         (double, int)? Charge(DeviceKind k) => Devices.State(k) is { Online: true } d ? (Math.Max(0.05, d.Percent / 100.0), PcMonitorFx.Heat(100 - d.Percent, 40, 85)) : null;
     }
-    private void DrawOver(int[] f, double t) { Overlay.Bar(f, _bar); if (Games.Now is { } g) Overlay.Game(f, g, t, Games.BombFor); }
+    private void DrawOver(int[] f, double t) { Overlay.Bar(f, _bar); if (Games.Now is { } g) Overlay.Game(f, g, t, Games.BombFor, Games.GoalFor, Games.GoalColor); }
 
     /// <summary>After changing whose legends or which shape the keyboard has.</summary>
     public void ApplyLegends() { Keyboard.Legends.Use(Config.Legends, Config.Shape); ShowEffect(); }
