@@ -17,7 +17,7 @@ One program for your keyboard, mouse and headset instead of one per brand. It st
 - **Mouse sensitivity and polling rate**, with steps and a setting for each game.
 - **An equalizer that changes with the game**, on any headphones, through [Equalizer APO](https://sourceforge.net/projects/equalizerapo/).
 - **Every battery in one place**, Bluetooth devices and controllers included, with tray icons.
-- **Lights that follow the match** in Counter-Strike 2, Dota 2 and League of Legends: health, ammo or mana, and the bomb. It uses Valve's and Riot's official systems and never touches the game's memory.
+- **Lights that follow the match** in Counter-Strike 2, Dota 2, League of Legends, Rocket League and War Thunder: health, ammo or mana, the bomb, the score and goals, or fuel and throttle. It only uses the data each game offers and never touches its memory.
 - **Figures on F1 to F12** over any effect: temperature, mouse battery, volume and more.
 - **A Stream Deck plugin**, which also shows the Spotify song.
 

@@ -17,7 +17,7 @@ Un solo programa para el teclado, el ratón y los auriculares, en lugar de uno p
 - **Sensibilidad y frecuencia del ratón**, con niveles y un ajuste distinto para cada juego.
 - **Ecualizador que cambia solo según el juego**, en cualquier auricular. Usa [Equalizer APO](https://sourceforge.net/projects/equalizerapo/).
 - **Todas las baterías en un sitio**, también las de aparatos Bluetooth y mandos, con icono junto al reloj.
-- **Luces según la partida** en Counter-Strike 2, Dota 2 y League of Legends: vida, munición o maná, y la bomba. Usa los sistemas oficiales de Valve y Riot, sin tocar la memoria del juego.
+- **Luces según la partida** en Counter-Strike 2, Dota 2, League of Legends, Rocket League y War Thunder: vida, munición o maná, la bomba, el marcador y los goles, o el combustible y la potencia. Usa solo los datos que cada juego ofrece, sin tocar su memoria.
 - **Datos en F1 a F12** sobre cualquier efecto: temperatura, batería del ratón, volumen y más.
 - **Plugin para Stream Deck**, que también enseña la canción de Spotify.
 
