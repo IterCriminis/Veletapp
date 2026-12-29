@@ -17,7 +17,9 @@ Un solo programa para el teclado, el ratón y los auriculares, en lugar de uno p
 - **Sensibilidad y frecuencia del ratón**, con niveles y un ajuste distinto para cada juego.
 - **Ecualizador que cambia solo según el juego**, en cualquier auricular. Usa [Equalizer APO](https://sourceforge.net/projects/equalizerapo/).
 - **Todas las baterías en un sitio**, también las de aparatos Bluetooth y mandos, con icono junto al reloj.
-- **Plugin para Stream Deck.**
+- **Luces según la partida** en Counter-Strike 2, Dota 2 y League of Legends: vida, munición o maná, y la bomba. Usa los sistemas oficiales de Valve y Riot, sin tocar la memoria del juego.
+- **Datos en F1 a F12** sobre cualquier efecto: temperatura, batería del ratón, volumen y más.
+- **Plugin para Stream Deck**, que también enseña la canción de Spotify.
 
 No pide cuenta, no envía datos tuyos y no necesita permisos de administrador. Una vez al día consulta las páginas de Logitech y Corsair por si hay firmware nuevo, y descarga de AutoEq la medición de tus auriculares. Se apaga en Ajustes, «Consultar internet».
 
@@ -37,12 +39,14 @@ Necesita Windows 10 u 11 de 64 bits. Los ajustes se guardan en la carpeta `datos
 
 | Aparato | Estado |
 | --- | --- |
-| Mountain Everest Max (distribución española) | Probado a diario |
+| Mountain Everest Max (europeo, distribución española) | Probado a diario |
 | Logitech PRO X 2 (Superlight 2) con receptor Lightspeed | Probado a diario |
 | Corsair Virtuoso RGB Wireless | Probado a diario |
 | Baterías Bluetooth y mando Xbox | Probado |
 | Otros ratones, teclados y auriculares Logitech con HID++ 2.0 | Programado, sin probar |
 | Más de cien identificadores de ratones, teclados y auriculares Corsair | Programado, sin probar |
+| Más de cien ratones y teclados Razer | Programado, sin probar |
+| Batería de los SteelSeries Arctis, Aerox y Prime inalámbricos | Programado, sin probar |
 | Mandos de PlayStation y Switch | Programado, sin probar |
 | Philips Hue, Yeelight y Govee | Programado, sin probar con lámparas reales |
 
@@ -74,7 +78,8 @@ Está escrito desde cero en C# con .NET 8 y WPF, sin ninguna biblioteca externa.
 ## Límites
 
 - Mientras Veletapp lleva las luces de un aparato Corsair, alguna tecla especial puede no responder. Por eso viene apagado.
-- El teclado se dibuja con la distribución española.
+- Las letras del dibujo salen de tu Windows, pero la forma de EE. UU. del Everest Max no se ha probado con uno delante.
+- Las teclas con pantalla no muestran datos en directo: cada imagen tarda unos 20 segundos en grabarse y gasta la memoria del teclado.
 - Veletapp no actualiza el firmware de nada.
 
 ## Compilar
@@ -88,6 +93,6 @@ dotnet run --project tests/tests.csproj
 
 ## Agradecimientos y licencia
 
-Los protocolos se conocen gracias a [K2](https://github.com/FrankieDedo/k2) y a los proyectos de Base Camp para Linux (Mountain), [Solaar](https://github.com/pwr-Solaar/Solaar) (Logitech), [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub) (Corsair), [HeadsetControl](https://github.com/Sapd/HeadsetControl) (auriculares) y [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) (tiras Govee).
+Los protocolos se conocen gracias a [K2](https://github.com/FrankieDedo/k2) y a los proyectos de Base Camp para Linux (Mountain), [Solaar](https://github.com/pwr-Solaar/Solaar) (Logitech), [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub) (Corsair), [OpenRazer](https://github.com/openrazer/openrazer) (Razer), [rivalcfg](https://github.com/flozz/rivalcfg) (SteelSeries), [HeadsetControl](https://github.com/Sapd/HeadsetControl) (auriculares) y [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) (tiras Govee).
 
 Licencia [GPL 3.0](LICENSE). Proyecto independiente, sin relación con Mountain, Logitech, Corsair, Elgato ni las demás marcas citadas, que son de sus dueños. Úsalo bajo tu responsabilidad.

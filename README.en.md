@@ -17,7 +17,9 @@ One program for your keyboard, mouse and headset instead of one per brand. It st
 - **Mouse sensitivity and polling rate**, with steps and a setting for each game.
 - **An equalizer that changes with the game**, on any headphones, through [Equalizer APO](https://sourceforge.net/projects/equalizerapo/).
 - **Every battery in one place**, Bluetooth devices and controllers included, with tray icons.
-- **A Stream Deck plugin.**
+- **Lights that follow the match** in Counter-Strike 2, Dota 2 and League of Legends: health, ammo or mana, and the bomb. It uses Valve's and Riot's official systems and never touches the game's memory.
+- **Figures on F1 to F12** over any effect: temperature, mouse battery, volume and more.
+- **A Stream Deck plugin**, which also shows the Spotify song.
 
 No account, nothing about you is sent, no administrator rights. Once a day it reads the Logitech and Corsair pages in case there is new firmware, and it downloads the measurement of your headphones from AutoEq. Turn it off in Settings, "Check the internet".
 
@@ -37,12 +39,14 @@ It needs 64-bit Windows 10 or 11.
 
 | Device | Status |
 | --- | --- |
-| Mountain Everest Max (Spanish layout) | Tested daily |
+| Mountain Everest Max (European shape, Spanish layout) | Tested daily |
 | Logitech PRO X 2 (Superlight 2) with Lightspeed receiver | Tested daily |
 | Corsair Virtuoso RGB Wireless | Tested daily |
 | Bluetooth batteries and Xbox controller | Tested |
 | Other Logitech HID++ 2.0 mice, keyboards and headsets | Written, untested |
 | Over a hundred Corsair mouse, keyboard and headset IDs | Written, untested |
+| Over a hundred Razer mice and keyboards | Written, untested |
+| Battery of the wireless SteelSeries Arctis, Aerox and Prime | Written, untested |
 | PlayStation and Switch controllers | Written, untested |
 | Philips Hue, Yeelight and Govee | Written, untested with real lamps |
 
@@ -74,7 +78,8 @@ It is written from scratch in C# with .NET 8 and WPF, with no external libraries
 ## Limits
 
 - While Veletapp runs a Corsair device's lights, a special key may not respond. That is why it comes switched off.
-- The keyboard is drawn with the Spanish layout.
+- The legends in the drawing come from your Windows, but the US shape of the Everest Max has not been tried on a real one.
+- The display keys can't show live figures: each picture takes about 20 seconds to store and wears the keyboard's memory.
 - Veletapp never updates the firmware of anything.
 
 ## Build
@@ -88,4 +93,4 @@ dotnet run --project tests/tests.csproj
 
 ## License
 
-[GPL 3.0](LICENSE). Protocol knowledge comes from [K2](https://github.com/FrankieDedo/k2), the Base Camp projects for Linux, [Solaar](https://github.com/pwr-Solaar/Solaar), [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub), [HeadsetControl](https://github.com/Sapd/HeadsetControl) and [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB). Independent project, not affiliated with any of the brands named. Use it at your own risk.
+[GPL 3.0](LICENSE). Protocol knowledge comes from [K2](https://github.com/FrankieDedo/k2), the Base Camp projects for Linux, [Solaar](https://github.com/pwr-Solaar/Solaar), [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub), [OpenRazer](https://github.com/openrazer/openrazer), [rivalcfg](https://github.com/flozz/rivalcfg), [HeadsetControl](https://github.com/Sapd/HeadsetControl) and [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB). Independent project, not affiliated with any of the brands named. Use it at your own risk.
