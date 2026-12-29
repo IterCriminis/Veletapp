@@ -1552,3 +1552,131 @@ Escribe la dirección que le da tu router, como 192.168.1.40.
   Type the address your router gives it, such as 192.168.1.40.
 Esa ya está en la lista.
   That one is already in the list.
+Te damos la bienvenida
+  Welcome
+Tres cosas y listo. Todo se puede cambiar después.
+  Three things and you are done. Everything can be changed later.
+Tus aparatos
+  Your devices
+Lo que Veletapp reconoce ahora mismo. Enciende o enchufa el que falte y aparecerá aquí.
+  What Veletapp recognizes right now. Turn on or plug in whatever is missing and it will show up here.
+Programas que estorban
+  Programs that get in the way
+Dos programas a la vez se pelean por el mismo aparato. Se cierran hasta el próximo reinicio y no se desinstala nada.
+  Two programs at once fight over the same device. They are closed until the next restart and nothing is uninstalled.
+Traer las teclas y macros de K2
+  Bring K2's keys and macros
+También las que K2 trajo de Base Camp.
+  Also the ones K2 brought from Base Camp.
+Lo que ya tenías
+  What you already had
+A tu gusto
+  Your way
+Empezar
+  Start
+Windows te pedirá permiso.
+  Windows will ask for permission.
+Si se abre solo con Windows, quítalo del inicio en sus ajustes.
+  If it opens by itself with Windows, turn that off in its settings.
+Letras del teclado
+  Keyboard legends
+Las de Windows
+  Same as Windows
+Lo que se ve en el dibujo. Salen los idiomas de teclado que tienes en Windows.
+  What the drawing shows. The keyboard languages you have in Windows are listed.
+Forma del teclado
+  Keyboard shape
+Automática
+  Automatic
+Intro alto (Europa)
+  Tall Enter (Europe)
+Intro tumbado (EE. UU.)
+  Wide Enter (US)
+Hay una versión nueva: {0}
+  There is a new version: {0}
+Hay una versión nueva. Puedes instalarla desde Ajustes.
+  There is a new version. You can install it from Settings.
+Trabajando…
+  Working…
+Qué trae
+  What's new
+Se descarga de GitHub, se comprueba y Veletapp se vuelve a abrir. Tus ajustes se conservan.
+  It is downloaded from GitHub and checked, and Veletapp opens again. Your settings are kept.
+Versión {0}
+  Version {0}
+Buscar otra
+  Look for a newer one
+Se mira una vez al día si está activado «Consultar internet».
+  Checked once a day if "Check the internet" is on.
+Tienes la última versión.
+  You have the latest version.
+No se ha podido mirar: {0}
+  It couldn't be checked: {0}
+La descarga aún se está preparando. Prueba dentro de unos minutos.
+  The download is still being prepared. Try again in a few minutes.
+Descargando la versión {0}: {1} %
+  Downloading version {0}: {1}%
+Descargando la versión {0}…
+  Downloading version {0}…
+Instalada. Abriendo la nueva…
+  Installed. Opening the new one…
+No se ha podido actualizar: {0}
+  It couldn't be updated: {0}
+la descarga ha llegado dañada
+  the download arrived damaged
+la descarga no trae el programa
+  the program isn't in the download
+la descarga no es un programa
+  the download isn't a program
+Ratones y teclados: batería, sensibilidad, frecuencia y luces.
+  Mice and keyboards: battery, sensitivity, polling rate and lights.
+La batería de los auriculares Arctis inalámbricos y de los ratones Aerox y Prime.
+  The battery of the wireless Arctis headsets and of the Aerox and Prime mice.
+F1 a F4
+  F1 to F4
+F5 a F8
+  F5 to F8
+F9 a F12
+  F9 to F12
+Nada
+  Nothing
+Batería del ratón
+  Mouse battery
+Batería de los auriculares
+  Headset battery
+Temperatura de la gráfica
+  Graphics card temperature
+Datos en la fila de arriba
+  Figures on the top row
+Encima de cualquier efecto: cuantas más teclas encendidas, más alto. En rojo, atención.
+  Over any effect: the more keys lit, the higher the figure. Red means watch out.
+Luces según la partida
+  Lights that follow the match
+Vida en F1 a F12, munición o maná en los números, la bomba en el numérico, y todo el teclado si te ciegan o te quemas.
+  Health on F1 to F12, ammo or mana on the numbers, the bomb on the numpad, and the whole keyboard when you are flashed or burning.
+Counter-Strike 2 y Dota 2
+  Counter-Strike 2 and Dota 2
+Preparar
+  Set up
+No los encuentro en Steam en este PC.
+  I can't find them in Steam on this PC.
+Listo: {0}. Reinicia el juego si está abierto. En Dota 2 añade -gamestateintegration a sus parámetros de lanzamiento, en Steam.
+  Done: {0}. Restart the game if it is open. For Dota 2, add -gamestateintegration to its launch options in Steam.
+Listo: {0}. Reinicia el juego si está abierto.
+  Done: {0}. Restart the game if it is open.
+No se ha podido preparar: {0}
+  It couldn't be set up: {0}
+Deja un archivo de texto en la carpeta del juego para que avise a Veletapp. Es el sistema oficial de Valve, no una trampa.
+  It leaves a text file in the game's folder so that the game tells Veletapp. It is Valve's official system, not a cheat.
+No necesita nada
+  Nothing needed
+Juegos
+  Games
+Solo pueden hacerlo los juegos que cuentan cómo va la partida.
+  Only for games that tell how the match is going.
+Una vez al día, si hay firmware nuevo para tus aparatos u otra versión de Veletapp, y las mediciones de tus auriculares. No envía datos tuyos.
+  Once a day, whether there is new firmware for your devices or another version of Veletapp, and the measurements of your headphones. Nothing about you is sent.
+Primeros pasos
+  First steps
+La página que salió la primera vez.
+  The page shown the first time.
