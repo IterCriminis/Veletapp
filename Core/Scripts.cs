@@ -40,7 +40,7 @@ internal static class Scripts
     /// <summary>Hands an order to the Veletapp that is already running.</summary>
     public static bool SendOrder(string order, string value, string door = Door)
     {
-        try { using var c = new NamedPipeClientStream(".", door, PipeDirection.Out, PipeOptions.CurrentUserOnly); c.Connect(1500); var b = Encoding.UTF8.GetBytes(order + "\t" + value); c.Write(b, 0, b.Length); return true; }
+        try { using var c = new NamedPipeClientStream(".", door, PipeDirection.Out, PipeOptions.CurrentUserOnly); c.Connect(5000); var b = Encoding.UTF8.GetBytes(order + "\t" + value); c.Write(b, 0, b.Length); return true; }
         catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException) { return false; }
     }
 
@@ -54,7 +54,7 @@ internal static class Scripts
                 var p = new string(b, 0, n).Split('\t', 2); if (p.Length == 2) order(p[0], p[1]);
             }
             catch (OperationCanceledException) { return; }
-            catch (Exception ex) { Log.Write("[Órdenes] " + ex.Message); if (stop.WaitHandle.WaitOne(2000)) return; }
+            catch (Exception ex) { Log.Write("[Órdenes] " + ex.Message); if (stop.WaitHandle.WaitOne(500)) return; }
     }) { IsBackground = true, Name = "Veletapp órdenes" }.Start();
 
     // ---- Spotify, without an account: what its own window accepts -----------------------------
