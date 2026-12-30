@@ -38,6 +38,9 @@ internal sealed partial class MainWindow
         Add(tiles);
 
         var s = new StackPanel();
+        if (!_c.Config.HadEverest)
+            foreach (var g in _c.Devices.Gadgets.Where(g => g.Kind == Devices.DeviceKind.Teclado && g.Lights != Devices.LightKind.None))
+                s.Children.Add(Theme.Setting(g.Name, LightChoice(g, "luces"), LightNote(g) ?? (_c.Devices.LightsOf(g.Id) == "seguir" ? "Sigue el efecto de esta página." : "Elige «Como el teclado» para que siga el efecto de esta página.")));
         s.Children.Add(Theme.Setting("Brillo", Theme.Slider(0, 100, _c.Config.Brightness, 5, Pct, v => _c.SetBrightness((int)v))));
         if (l.Effect == EffectKind.Pintado)
         {
