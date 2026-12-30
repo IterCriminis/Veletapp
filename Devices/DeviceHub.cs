@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Veletapp.Core;
 
 namespace Veletapp.Devices;
@@ -50,7 +51,8 @@ internal sealed class DeviceHub : IDisposable
     public int ProfileRate { get; private set; }
     private int _hold;
     public int WantedDpi => _hold > 0 ? _hold : ProfileDpi > 0 ? ProfileDpi : _cfg.Mouse.Dpi;
-    public int WantedRate => ProfileRate > 0 ? ProfileRate : _cfg.Mouse.Rate;
+    public int WantedRate => _cfg.Mouse.RateFor(ProfileRate, _playing);
+    private volatile bool _playing; private bool _seen; private int _turn;
     public int? Sidetone { get; private set; }
     public int? HeadsetLight { get; private set; }
     public int? HeadsetSleep { get; private set; }
@@ -108,7 +110,7 @@ internal sealed class DeviceHub : IDisposable
                 {
                     if (m is LogitechDevice l) { Say("[Logitech] todas: " + l.Everything()); Say("[Logitech] frecuencias: " + l.RateFacts()); }
                     // One that only slept still has everything: writing it again would make it stutter.
-                    if (!_settled.Add(m.Id) && m.Dpi() == Math.Min(WantedDpi, m.MaxDpi)) MouseDpi = m.Dpi(); else { ApplyMouse(); ReadMouse(); if (m is LogitechDevice x) Say("[Logitech] frecuencias después: " + x.RateFacts()); }
+                    if (!_settled.Add(m.Id) && m.Dpi() == Math.Min(WantedDpi, m.MaxDpi) && (!_cfg.Mouse.Faster || !m.HasRate || m.Rate() == WantedRate)) MouseDpi = m.Dpi(); else { ApplyMouse(); ReadMouse(); if (m is LogitechDevice x) Say("[Logitech] frecuencias después: " + x.RateFacts()); }
                 }
                 // The mouse forgets our settings when it sleeps for long or is switched off.
                 else if (_cfg.Mouse.Managed && m.Dpi() is int d && d != Math.Min(WantedDpi, m.MaxDpi)) { Log.Write($"[Ratón] tenía {d} DPI"); ApplyMouse(); ReadMouse(); }
@@ -267,6 +269,17 @@ internal sealed class DeviceHub : IDisposable
     public void MouseSettingsChanged() => Do(() => { if (_cfg.Mouse.Managed) ApplyMouse(); else _mouse?.TakeControl(false); ReadMouse(); });
     /// <summary>The profile changed: apply its own sensitivity, if it has one.</summary>
     public void UseProfile(int dpi, int rate) { if (dpi == ProfileDpi && rate == ProfileRate) return; ProfileDpi = dpi; ProfileRate = rate; if (_cfg.Mouse.Managed) MouseSettingsChanged(); }
+    /// <summary>Whether a game is in front. Leaving it counts only after a while: a look at a message is no reason to touch the mouse twice.</summary>
+    public void Playing(bool now, int wait = 15000)
+    {
+        if (now == _seen) return; _seen = now; int turn = Interlocked.Increment(ref _turn); if (now == _playing) return;
+        if (now) Set(true); else Task.Delay(wait).ContinueWith(_ => { if (turn == Volatile.Read(ref _turn)) Set(false); });
+        void Set(bool v)
+        {
+            _playing = v; if (!_cfg.Mouse.Managed || !_cfg.Mouse.Faster) return;
+            Do(() => { if (_mouse is { HasRate: true } m && m.Rate() != WantedRate) { bool ok = m.SetRate(WantedRate); Log.Write($"[Ratón] {(v ? "jugando" : "sin juego")}: {WantedRate} Hz{(ok ? "" : ", no aceptado")}"); ReadMouse(); } });
+        }
+    }
     /// <summary>A quick change of sensitivity only; 0 lets go of a held one.</summary>
     public void HoldDpi(int dpi) { if (!_cfg.Mouse.Managed) return; _hold = dpi; Do(() => { _mouse?.SetDpi(WantedDpi, _cfg.Mouse.LiftOff); MouseDpi = WantedDpi; }); }
     // ---- the mouse's own memory --------------------------------------------------------------
