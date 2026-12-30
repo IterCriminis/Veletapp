@@ -217,5 +217,6 @@ static async Task<int> Main(){ ThreadPool.SetMinThreads(32,32);
   T("frecuencia: qué es un juego",Veletapp.Sound.SoundPresets.IsGame("cs2")&&!Veletapp.Sound.SoundPresets.IsGame("Spotify")&&!Veletapp.Sound.SoundPresets.IsGame("vlc")&&!Veletapp.Sound.SoundPresets.IsGame("explorer")&&!Veletapp.Sound.SoundPresets.IsGame(null));}
   {Veletapp.Sound.GameLibrary.Saw("Raro","D:/steamapps/common/Juego Rarisimo/Raro.exe");Veletapp.Sound.GameLibrary.Saw("chrome","C:/Program Files/Google/chrome.exe");
   T("juego desconocido a pantalla completa",Veletapp.Sound.GameLibrary.LooksPlayed("raro",true,false)&&!Veletapp.Sound.GameLibrary.LooksPlayed("raro",false,false)&&!Veletapp.Sound.GameLibrary.LooksPlayed("chrome",true,false)&&Veletapp.Sound.GameLibrary.LooksPlayed("otro",true,true));}
+  T("frecuencia: el perfil general no estorba",Controller.Rates(8000,true,true)==0&&Controller.Rates(8000,true,false)==8000&&Controller.Rates(1000,false,true)==1000);
  Console.WriteLine(bad==0?"TODO OK":bad+" FALLOS");return bad;}}
 sealed class Quieta:IScreenSource{public ScreenFrame? Latest{get;}=Haz();static ScreenFrame Haz(){var b=new byte[160*90*4];for(int i=0;i<160*90;i++)if(i%160<80)b[4*i+2]=255;else b[4*i]=255;return new ScreenFrame(b,160,90,null);}public void Dispose(){}}
