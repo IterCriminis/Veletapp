@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Veletapp.Core;
@@ -26,6 +27,7 @@ internal sealed partial class MainWindow
     {
         var c = _c.Config; var d = c.Dial;
         void Set() => _c.DialChanged();
+        if (_c.Galleon.Here) DeckCards(); if (_c.Devices.ScreenBoard is { } board) Add(VanguardCard(board)); if (!c.HadEverest) return;
         Add(Theme.Card(Theme.Column(
             Theme.Setting("Poner en hora", Theme.Switch(c.SyncClock, v => { c.SyncClock = v; _c.SyncClockNow(); _c.SaveSoon(); })),
             Theme.Setting("Esfera", Theme.Combo(new[] { (true, "Digital"), (false, "Analógica") }, c.DigitalClock, v => { c.DigitalClock = v; _c.SyncClockNow(); Set(); })),
@@ -48,6 +50,63 @@ internal sealed partial class MainWindow
 
         Add(Theme.Card(Theme.Text("Gira y pulsa el dial para moverte por los menús. En «Personalizado», cada giro ejecuta la acción que le pongas.", 14, Theme.Dim)));
         Add(PictureCard(-1)); for (int i = 0; i < 4; i++) Add(PictureCard(i));
+    }
+
+    // ---- the Galleon's keys and the Vanguard's screen -----------------------------------------
+
+    private int _deckKey = KeyMap.Deck1;
+    private void DeckCards()
+    {
+        var c = _c.Config.Deck; void Set() { _c.SaveSoon(); _c.Galleon.Redraw(); }
+        Add(Theme.Card(Theme.Column(
+            Theme.Setting("Veletapp maneja estas teclas", Theme.Switch(c.On, v => { c.On = v; Set(); Go("dial"); }), _c.Galleon.Busy ? "Ahora las tiene el programa Stream Deck de Elgato. Ciérralo si quieres manejarlas desde aquí." : "Si no, quedan para el programa Stream Deck de Elgato."),
+            Theme.Setting("Brillo", Theme.Slider(0, 100, c.Brightness, 5, Pct, v => { c.Brightness = (int)v; Set(); }, onRelease: true)),
+            Theme.Setting("Pantalla grande", Theme.Combo(new[] { ("pc", "Hora y estado del PC"), ("reloj", "Solo la hora"), ("imagen", "Una imagen") }, c.Shows, v => { c.Shows = v; Set(); Go("dial"); })),
+            c.Shows == "imagen" ? DeckPicture(GalleonDeck.Keys, 135, 72) : new StackPanel()), "Teclas con pantalla", "En pruebas: aún no se han probado en un Galleon real."));
+
+        var pad = new UniformGrid { Columns = 3, Width = 288, HorizontalAlignment = HorizontalAlignment.Left };
+        for (int i = 0; i < GalleonDeck.Keys; i++)
+        {
+            int id = KeyMap.Deck1 + i; var a = _c.ActionFor(id); var face = new Border { Height = 84, CornerRadius = new CornerRadius(14), Background = Theme.Raised, BorderThickness = new Thickness(2.5), BorderBrush = id == _deckKey ? Theme.Ink : Theme.Clear };
+            if (Stored(c.Pictures[i]) is { } img) face.Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill }; else face.Child = Theme.With(Theme.Text(a is null ? "" : GalleonDeck.Caption(a), 12), t => { t.TextAlignment = TextAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; t.Margin = new Thickness(6); });
+            var b = Theme.Bare(face, KeyMap.NameOf(id), () => { _deckKey = id; Go("dial"); }); b.Margin = new Thickness(0, 0, 10, 10); pad.Children.Add(b);
+        }
+        var dials = Theme.Combo(Enumerable.Range(KeyMap.DeckDial, 6).Select(i => (i, KeyMap.NameOf(i))).Prepend((0, "Elige un giro")).ToArray(), _deckKey >= KeyMap.DeckDial ? _deckKey : 0, v => { if (v != 0) { _deckKey = v; Go("dial"); } }, 260);
+        Add(Theme.Card(Theme.Column(pad, Theme.Setting("Los dos diales", dials, "Si no eliges nada, el izquierdo cambia el volumen y el derecho, el brillo de las luces.")), "Elige una tecla"));
+
+        var p = _c.Active; int now = _deckKey; bool own = p.Keys.ContainsKey(now); var does = _c.ActionFor(now); var edit = new StackPanel();
+        if (now < KeyMap.DeckDial) edit.Children.Add(DeckPicture(now - KeyMap.Deck1, 72, 72));
+        edit.Children.Add(ActionEditor(does, own || does is not null && p == _c.Config.General, a => { _c.SetKey(p, now, a); Go("dial"); }, now < KeyMap.DeckDial));
+        Add(Theme.Card(edit, KeyMap.NameOf(now), does is null ? "Todavía no hace nada propio." : own ? $"Función propia en el perfil «{p.Name}»." : "Usa la función del perfil General."));
+    }
+
+    private FrameworkElement DeckPicture(int i, double w, double h)
+    {
+        var shape = new Border { Width = w, Height = h, CornerRadius = new CornerRadius(14), Background = Theme.Raised, Margin = new Thickness(0, 0, 16, 0) }; string has = _c.Config.Deck.Pictures[i] ?? ""; if (Stored(has) is { } img) shape.Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill };
+        var state = Theme.Text(has == "" ? "Sin imagen propia se ve el icono o el nombre de lo que hace." : "", 13, Theme.Dim);
+        var row = Theme.Row(shape, Theme.With(Theme.Button("Elegir imagen…", () =>
+        {
+            var f = new Microsoft.Win32.OpenFileDialog { Filter = L.T("Imágenes|*.png;*.jpg;*.jpeg;*.bmp;*.gif") }; if (f.ShowDialog(this) != true) return;
+            try { _c.DeckPicture(i, f.FileName); Go("dial"); } catch (Exception ex) { state.Text = "No se ha podido guardar: " + ex.Message; }
+        }), b => { b.VerticalAlignment = VerticalAlignment.Center; b.Margin = new Thickness(0, 0, 10, 0); }));
+        if (has != "") row.Children.Add(Theme.With(Theme.Button("Quitar", () => { _c.DeckPicture(i, null); Go("dial"); }), b => b.VerticalAlignment = VerticalAlignment.Center));
+        return Theme.With(Theme.Column(row, Theme.With(state, t => t.Margin = new Thickness(0, 7, 0, 0))), t => t.Margin = new Thickness(0, 4, 0, 10));
+    }
+
+    private Border VanguardCard(string name)
+    {
+        var state = Theme.Text("Sustituye a la primera imagen guardada en el teclado. Si no tiene ninguna, pon antes una con Corsair Web Hub.", 13, Theme.Dim); var shape = new Border { Width = 124, Height = 85, CornerRadius = new CornerRadius(12), Background = Theme.Raised, Margin = new Thickness(0, 0, 16, 0) };
+        if (Stored(_c.Config.Deck.Vanguard) is { } img) shape.Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill }; Button b = null!;
+        b = Theme.Button("Elegir imagen…", async () =>
+        {
+            var f = new Microsoft.Win32.OpenFileDialog { Filter = L.T("Imágenes|*.png;*.jpg;*.jpeg;*.bmp;*.gif") }; if (f.ShowDialog(this) != true) return; b.IsEnabled = false;
+            try { await _c.VanguardPicture(f.FileName, v => Dispatcher.BeginInvoke(() => state.Text = $"Guardando en el teclado… {v} %")); state.Text = "Guardada."; if (Stored(_c.Config.Deck.Vanguard) is { } i) shape.Background = new ImageBrush(i) { Stretch = Stretch.UniformToFill }; }
+            catch (Exception ex) { state.Text = "No se ha podido guardar: " + ex.Message; Log.Write("[Vanguard] " + ex.Message); }
+            b.IsEnabled = true;
+        });
+        b.HorizontalAlignment = HorizontalAlignment.Left; var t = Theme.Column(b, Theme.With(state, x => x.Margin = new Thickness(0, 7, 0, 0))); t.VerticalAlignment = VerticalAlignment.Center;
+        var row = new DockPanel { Margin = new Thickness(0, 4, 0, 8) }; DockPanel.SetDock(shape, Dock.Left); row.Children.Add(shape); row.Children.Add(t);
+        return Theme.Card(row, "Pantalla del " + name, "En pruebas: aún no se ha probado en un teclado real.");
     }
 
     internal static BitmapImage? Stored(string? name)
@@ -87,6 +146,7 @@ internal sealed partial class MainWindow
         {
             s.Children.Add(Theme.Setting("Veletapp controla el ratón", Theme.Switch(m.Managed, v =>
             { if (v && !m.Managed) { m.Dpi = d.MouseDpi ?? m.Dpi; m.Rate = d.MouseRate ?? m.Rate; if (!m.Steps.Contains(m.Dpi)) m.Steps.Add(m.Dpi); } m.Managed = v; d.MouseSettingsChanged(); _c.SaveSoon(); Go("raton"); }), "Si no, usa los ajustes guardados en su memoria."));
+            if (d.Mouse is { Lights: not LightKind.None } lit) s.Children.Add(Theme.Setting("Luces", LightChoice(lit, "raton"), LightHelp(lit)));
             if (d.MouseDpi is int now) s.Children.Add(Theme.Setting("Ahora mismo", Theme.Text($"{now} DPI" + (d.MouseRate is int hz ? $", {hz} Hz" : ""), 15, Theme.Dim)));
         }));
         if (m.Managed && d.Mouse is not null)
@@ -156,7 +216,7 @@ internal sealed partial class MainWindow
             if (d.Sidetone is int side) s.Children.Add(Theme.Setting("Oír tu propia voz", Theme.Slider(0, 100, side, 5, Pct, v => d.SetSidetone((int)v), onRelease: true)));
             if (d.HeadsetSleep is int nap) s.Children.Add(Theme.Setting("Apagarse sin sonido", Theme.Combo(new[] { (0, "Nunca"), (5, "5 minutos"), (10, "10 minutos"), (15, "15 minutos"), (30, "30 minutos"), (60, "1 hora") }, nap, v => d.SetHeadsetSleep(v))));
             if (d.HeadsetLight is int lamp) s.Children.Add(Theme.Setting("Brillo de sus luces", Theme.Slider(0, 100, lamp, 10, Pct, v => d.SetHeadsetLight((int)v), onRelease: true), "A 0 % la batería dura más."));
-            if (d.Headset is { Lights: not LightKind.None }) s.Children.Add(Theme.Setting("Luces", Theme.Button("Elegir", () => Go("aparatos")), "Su efecto, como el teclado o un color."));
+            if (d.Headset is { Lights: not LightKind.None }) s.Children.Add(Theme.Setting("Luces", LightChoice(d.Headset!, "sonido"), LightHelp(d.Headset!)));
         }));
 
         if (Equalizer.Folder is null)

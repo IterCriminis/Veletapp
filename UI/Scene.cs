@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Media;
 using Veletapp.Core;
 using Veletapp.Devices;
+using Veletapp.Keyboard;
 
 namespace Veletapp.UI;
 
@@ -62,35 +63,58 @@ internal sealed class Halo : FrameworkElement
 /// <summary>A device, drawn. Faded when it isn't there.</summary>
 internal sealed class Portrait : FrameworkElement
 {
-    private static readonly Geometry Mouse = Panorama.G("M32,0 C51,0 61,13 62,36 C63,56 59,70 60,88 C61,109 50,120 32,120 C14,120 3,109 4,88 C5,70 1,56 2,36 C3,13 13,0 32,0 Z"), Seam = Panorama.G("M32,0 L32,12 M32,36 L32,48 M3.5,52 C14,48.5 24,48 32,48 C40,48 50,48.5 60.5,52"), Wheel = Panorama.G("M32,12 C34.8,12 36,13.4 36,16 L36,32 C36,34.6 34.8,36 32,36 C29.2,36 28,34.6 28,32 L28,16 C28,13.4 29.2,12 32,12 Z"),
+    private static readonly Geometry
         Speaker = Panorama.G("M34,8 H86 C92,8 96,12 96,18 V104 C96,110 92,114 86,114 H34 C28,114 24,110 24,104 V18 C24,12 28,8 34,8 Z"),
         Phone = Panorama.G("M42,4 H78 C85,4 90,9 90,16 V106 C90,113 85,118 78,118 H42 C35,118 30,113 30,106 V16 C30,9 35,4 42,4 Z");
     private static readonly Brush White = Theme.Down("#F4F7FC", 0, "#AEBBD4", 1), Shell = Theme.Down("#4F5E84", 0, "#263250", 1), Dark = Theme.B("#2A3654"), Key = Theme.B("#6C7BA0");
     private static readonly Pen Line = Pen("#7F8DAA", 1.3);
-    private readonly DeviceKind _kind; private readonly bool _on; private readonly Drawing? _drawing;
+    private readonly DeviceKind _kind; private readonly bool _on; private readonly Drawing? _drawing; private readonly BoardShape? _board;
 
-    /// <param name="look">One of <see cref="Devices.Desk.Look"/>'s, for headphones and controllers.</param>
+    /// <param name="look">One of <see cref="Devices.Desk.Look"/>'s.</param>
     public Portrait(DeviceKind kind, double height, bool on = true, string look = "")
     {
         _kind = kind; _on = on; Opacity = on ? 1 : 0.38; IsHitTestVisible = false;
         if (kind is DeviceKind.Auriculares or DeviceKind.Mando) _drawing = Drawing.All.GetValueOrDefault(look) ?? Drawing.All[kind == DeviceKind.Mando ? "mando" : "cascos-micro"];
+        if (kind == DeviceKind.Raton) _drawing = Drawing.All.GetValueOrDefault(look) ?? Drawing.All["raton"];
+        // The height is that of a full keyboard; the smaller ones keep the size of their keys.
+        if (kind == DeviceKind.Teclado) { _board = BoardShape.Of(look == "" ? "completo" : look); double u = height * 2.75 / 24; Width = (_board.Width + 0.9) * u; Height = (_board.Height + 0.9) * u; return; }
+        if (kind == DeviceKind.Raton && _drawing is { } m) { Height = height * m.Height / 120; Width = height * m.Width / 120; return; }
         // Drawings share one scale, so earbuds are smaller than headphones.
         if (_drawing is { } p) { Height = height * p.Height / 134; Width = height * p.Width / 134; return; }
-        Height = height; Width = kind == DeviceKind.Raton ? height * 64 / 120 : height * (kind == DeviceKind.Teclado ? 2.3 : 120 / 134.0);
+        Height = height; Width = height * 120 / 134.0;
     }
     private static Pen Pen(string c, double w) { var p = new Pen(Theme.B(c), w) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }; p.Freeze(); return p; }
 
+    private static void DrawBoard(DrawingContext d, BoardShape b, double u)
+    {
+        d.DrawRoundedRectangle(Shell, null, new Rect(0, 0, (b.Width + 0.9) * u, (b.Height + 0.9) * u), u * 0.6, u * 0.6);
+        Rect At(double x, double y, double w, double h) => new((x + 0.45) * u + u * 0.08, (y + 0.45) * u + u * 0.08, Math.Max(0.5, (w - 0.16) * u), Math.Max(0.5, (h - 0.16) * u));
+        foreach (var k in b.Keys) d.DrawRoundedRectangle(Key, null, At(k.X, k.Y, k.W, k.H), u * 0.15, u * 0.15);
+        foreach (var p in b.Parts)
+        {
+            var r = At(p.X, p.Y, p.W, p.H);
+            if (p.Kind == PartKind.Knob) d.DrawEllipse(White, null, new Point(r.X + r.Width / 2, r.Y + r.Height / 2), r.Width / 2, r.Width / 2);
+            else d.DrawRoundedRectangle(p.Kind is PartKind.Screen or PartKind.Tile ? Glass : p.Kind == PartKind.Roller ? White : Key, null, r, u * 0.15, u * 0.15);
+        }
+    }
+    private static readonly Brush Glass = Theme.B("#0A0F1C");
+
+    /// <summary>The colour its lights have right now, if we know it.</summary>
+    public Func<int?>? Lit;
+    private void Glow(DrawingContext d)
+    {
+        if (Lit?.Invoke() is not int c || c == 0) return; var k = Color.FromRgb((byte)(c >> 16), (byte)(c >> 8), (byte)c);
+        var b = new RadialGradientBrush(Color.FromArgb(210, k.R, k.G, k.B), Color.FromArgb(0, k.R, k.G, k.B)); double w = Math.Max(ActualWidth * 0.95, 40); d.DrawEllipse(b, null, new Point(ActualWidth / 2, ActualHeight * 0.72), w, ActualHeight * 0.62);
+    }
+
     protected override void OnRender(DrawingContext d)
     {
+        Glow(d);
         if (_drawing is { } picture) { d.PushTransform(new ScaleTransform(ActualHeight / picture.Height, ActualHeight / picture.Height)); picture.Draw(d, _on); d.Pop(); return; }
-        double s = _kind == DeviceKind.Raton ? ActualHeight / 120 : _kind == DeviceKind.Teclado ? ActualHeight / 100 : ActualHeight / 134; d.PushTransform(new ScaleTransform(s, s));
+        if (_board is { } b) { DrawBoard(d, b, ActualWidth / (b.Width + 0.9)); return; }
+        double s = ActualHeight / 134; d.PushTransform(new ScaleTransform(s, s));
         switch (_kind)
         {
-            case DeviceKind.Raton: d.DrawGeometry(White, null, Mouse); d.DrawGeometry(null, Line, Seam); d.DrawGeometry(Dark, null, Wheel); break;
-            case DeviceKind.Teclado:
-                d.DrawRoundedRectangle(Shell, null, new Rect(0, 8, 230, 84), 9, 9);
-                for (int r = 0; r < 4; r++) for (int k = 0; k < 13; k++) { if (r == 3 && k is > 3 and < 9) { if (k == 4) d.DrawRoundedRectangle(Key, null, new Rect(10 + 4 * 16.4, 19 + 3 * 16.4, 5 * 16.4 - 3, 13), 2.5, 2.5); continue; } d.DrawRoundedRectangle(Key, null, new Rect(10 + k * 16.4, 19 + r * 16.4, 13.4, 13), 2.5, 2.5); }
-                break;
             case DeviceKind.Altavoz: d.DrawGeometry(Shell, null, Speaker); d.DrawEllipse(Dark, null, new Point(60, 78), 24, 24); d.DrawEllipse(Key, null, new Point(60, 78), 8, 8); d.DrawEllipse(Dark, null, new Point(60, 32), 11, 11); break;
             case DeviceKind.Movil: d.DrawGeometry(Shell, null, Phone); d.DrawRoundedRectangle(Dark, null, new Rect(35, 10, 50, 102), 6, 6); break;
             default: d.DrawRoundedRectangle(Shell, null, new Rect(20, 24, 80, 80), 18, 18); d.DrawEllipse(Key, null, new Point(60, 64), 12, 12); break;

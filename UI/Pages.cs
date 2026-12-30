@@ -396,7 +396,7 @@ internal sealed partial class MainWindow
         if (d is not null) { var bar = BatteryBar(d, 6); bar.Width = 240; bar.HorizontalAlignment = HorizontalAlignment.Left; bar.Margin = new Thickness(0, 0, 0, 16); s.Children.Add(bar); }
         var rows = new StackPanel(); if (on) settings(rows); s.Children.Add(Theme.Card(rows)); if (!on) s.MinHeight = 150;
         var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(240) }); grid.ColumnDefinitions.Add(new ColumnDefinition()); Grid.SetColumn(s, 1);
-        grid.Children.Add(new Portrait(kind, 156, on, LookOf(kind, g?.Name ?? d?.Name ?? "")) { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, 4, 0, 0) }); grid.Children.Add(s);
+        grid.Children.Add(new Portrait(kind, 156, on, LookOf(kind, g?.Name ?? d?.Name ?? "")) { Lit = () => g is null ? null : _c.Devices.Lit(g.Name), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, 4, 0, 0) }); grid.Children.Add(s);
         return new Border { Child = grid, Margin = new Thickness(0, 0, 0, 20) };
     }
 

@@ -26,7 +26,7 @@ internal sealed partial class MainWindow : Window
         ("", "inicio", "Inicio", ""),
         ("Teclado", "luces", "Luces", "Lo que ves es lo que muestra tu teclado ahora mismo."),
         ("Teclado", "teclas", "Teclas", "Elige una tecla del dibujo, o púlsala en el teclado, y dile qué debe hacer."),
-        ("Teclado", "dial", "Dial y pantallas", "Lo que enseñan el dial y las teclas D1 a D4."),
+        ("Teclado", "dial", "Dial y pantallas", "Lo que enseñan las pantallas del teclado y lo que hace el dial."),
         ("Aparatos", "raton", "Ratón", "Sensibilidad, frecuencia y botones."),
         ("Aparatos", "sonido", "Auriculares", "El sonido de cada juego, en los auriculares que conectes."),
         ("Aparatos", "aparatos", "Todos los aparatos", "Lo que hay conectado y cómo se comportan sus luces."),
@@ -184,7 +184,7 @@ internal sealed partial class MainWindow : Window
 
     private void ShowStatus()
     {
-        foreach (string x in OnlyEverest) _nav[x].Visibility = _c.Config.HadEverest ? Visibility.Visible : Visibility.Collapsed;
+        foreach (string x in OnlyEverest) _nav[x].Visibility = _c.Config.HadEverest || x == "dial" && (_c.Galleon.Here || _c.Devices.ScreenBoard is not null) ? Visibility.Visible : Visibility.Collapsed;
         if (!_c.Config.HadEverest) { _status.Text = $"{_c.Devices.Gadgets.Count} aparatos\nPerfil: {_c.Active.Name}"; _dot.Fill = _c.Devices.Gadgets.Count > 0 ? Theme.Green : Theme.Faint; return; }
         (string s, Brush b) = _c.Rival is { } r ? ($"{r} está usando el teclado.", Theme.Red) : _c.Mute ? ("El Everest Max no contesta. Desenchúfalo unos segundos.", Theme.Red) : !_c.Connected ? ("No encuentro el Everest Max. Comprueba el cable.", Theme.Red)
             : _c.Stuck ? ("El teclado no acepta las luces.", Theme.Red) : ($"Everest Max conectado\nPerfil: {_c.Active.Name}", Theme.Green);

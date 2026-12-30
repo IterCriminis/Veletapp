@@ -27,19 +27,26 @@ internal sealed class KeyboardView : FrameworkElement
     public KeyboardView(Controller c) { _c = c; Assemble(); Focusable = false; ClipToBounds = true; }
 
     /// <summary>Takes the keyboard's own word for what is plugged into it. Call before redrawing.</summary>
-    public void Tick() { if (_build != Now) { Assemble(); InvalidateMeasure(); } InvalidateVisual(); }
+    public void Tick() { if (_build != Now || _spec != Other()) { Assemble(); InvalidateMeasure(); } InvalidateVisual(); }
     private (bool, bool, bool, bool, int) Now => (_c.Config.PadOnRight, _c.HasPad, _c.HasDial, _c.DialOnRight, KeyMap.Edition);
-    private void Assemble() { _build = Now; _labels.Clear(); _keys = _build.Pad ? KeyMap.Board(_build.Right) : KeyMap.Board(true).Where(k => !k.Numpad).ToList(); }
+    private BoardShape? _shape; private string? _spec;
+    /// <summary>What the keyboard on the desk is like when it isn't the Everest, or null.</summary>
+    private string? Other() => _c.Config.HadEverest && _c.Connected || _c.Devices.Gadgets.FirstOrDefault(g => g.Kind == Devices.DeviceKind.Teclado) is not { } g ? null : _c.Config.Looks.TryGetValue(g.Name, out var own) ? own : BoardShape.SpecOf(g.Name);
+    /// <summary>How wide it is next to an Everest Max with everything on.</summary>
+    public double Share => _shape is null ? 1 : Math.Clamp((_shape.Width + 2 * Pad) / (KeyMap.Width + 2 * Pad), 0.45, 1.1);
+
+    private void Assemble() { _build = Now; _spec = Other(); _shape = _spec is null ? null : BoardShape.Of(_spec); _labels.Clear(); if (_shape is not null) { _keys = _shape.Keys; return; } _keys = _build.Pad ? KeyMap.Board(_build.Right) : KeyMap.Board(true).Where(k => !k.Numpad).ToList(); }
 
     // In key units. The dial's module sits behind the top edge, over the main block.
     private const double Pad = 0.45, DockWidth = 5.2, DockRise = 1.55;
-    private double Top => _build.Dial ? DockRise : 0;
-    private double Wide => (_build.Pad ? KeyMap.Width : KeyMap.MainWidth) + 2 * Pad;
+    private bool Dial => _build.Dial && _shape is null;
+    private double Top => Dial ? DockRise : 0;
+    private double Wide => _shape is { } s ? s.Width + 2 * Pad : (_build.Pad ? KeyMap.Width : KeyMap.MainWidth) + 2 * Pad;
     private double MainLeft => Pad + (_build.Pad && !_build.Right ? KeyMap.PadWidth + KeyMap.Gap : 0);
     private double Unit => ActualWidth / Wide;
     protected override Size MeasureOverride(Size s)
     {
-        double w = double.IsInfinity(s.Width) ? 900 : s.Width, k = (KeyMap.Height + 2 * Pad + Top) / Wide, h = w * k;
+        double w = double.IsInfinity(s.Width) ? 900 : s.Width, k = ((_shape?.Height ?? KeyMap.Height) + 2 * Pad + Top) / Wide, h = w * k;
         if (h > s.Height) { w *= s.Height / h; h = s.Height; }
         return new Size(w, h);
     }
@@ -49,7 +56,7 @@ internal sealed class KeyboardView : FrameworkElement
 
     private IEnumerable<PhysicalKey> Displays()
     {
-        if (!_build.Pad) yield break; double x = _build.Right ? KeyMap.Width - 4 : 0;
+        if (!_build.Pad || _shape is not null) yield break; double x = _build.Right ? KeyMap.Width - 4 : 0;
         for (int i = 0; i < 4; i++) yield return new PhysicalKey(KeyMap.Display1 + i, "D" + (i + 1), "", x + i, 0, 1, 1, -1, 0, 0, true);
     }
 
@@ -78,7 +85,27 @@ internal sealed class KeyboardView : FrameworkElement
         d.DrawText(t, new Point(at.X - t.Width / 2, at.Y - t.Height / 2));
     }
     private string Ring => Lighting.Rgb.TryParse(_c.Config.Dial.Color, out _) ? "#" + _c.Config.Dial.Color.Trim().TrimStart('#') : "#4CC38A";
-    private bool _onDial; private bool OverDial(Point p) => _build.Dial && (p - DialAt).Length <= DialSize;
+    private bool _onDial; private bool OverDial(Point p) => Dial && (p - DialAt).Length <= DialSize;
+
+    private int _tile;
+    private void DrawPart(DrawingContext d, Part p, double u)
+    {
+        double g = u * 0.055; var r = new Rect((p.X + Pad) * u + g, (p.Y + Pad) * u + g, Math.Max(1, p.W * u - 2 * g), Math.Max(1, p.H * u - 2 * g)); var mid = new Point(r.X + r.Width / 2, r.Y + r.Height / 2);
+        switch (p.Kind)
+        {
+            case PartKind.Knob: d.DrawEllipse(Knob, Outline, mid, r.Width / 2, r.Width / 2); d.DrawEllipse(Metal, null, mid, r.Width * 0.34, r.Width * 0.34); break;
+            case PartKind.Roller: d.DrawRoundedRectangle(Knob, Outline, r, r.Height * 0.3, r.Height * 0.3); for (int i = 1; i < 6; i++) d.DrawRectangle(Metal, null, new Rect(r.X + r.Width * i / 6 - u * 0.02, r.Y + r.Height * 0.15, u * 0.04, r.Height * 0.7)); break;
+            case PartKind.Button: d.DrawRoundedRectangle(Metal, Outline, r, r.Height * 0.3, r.Height * 0.3); break;
+            default:
+                d.DrawRoundedRectangle(Glass, Outline, r, u * 0.15, u * 0.15); var c = _c.Config.Deck; int at = p.Kind == PartKind.Tile ? _tile++ % Devices.GalleonDeck.Keys : Devices.GalleonDeck.Keys; bool deck = _shape!.Parts.Any(x => x.Kind == PartKind.Tile);
+                string file = deck ? at < 12 || c.Shows == "imagen" ? c.Pictures[at] ?? "" : "" : c.Vanguard;
+                if (file != "" && Shown(file) is { } img) { d.PushClip(new RectangleGeometry(r, u * 0.15, u * 0.15)); double s = Math.Max(r.Width / img.Width, r.Height / img.Height); d.DrawImage(img, new Rect(mid.X - img.Width * s / 2, mid.Y - img.Height * s / 2, img.Width * s, img.Height * s)); d.Pop(); }
+                else if (p.Kind == PartKind.Screen) { var t = new FormattedText(DateTime.Now.ToString(_c.Config.Clock12 ? "h:mm" : "H:mm"), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(Theme.Display, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), Math.Max(4, Math.Min(r.Height * 0.5, r.Width * 0.3)), Theme.Ink, VisualTreeHelper.GetDpi(this).PixelsPerDip); d.DrawText(t, new Point(mid.X - t.Width / 2, mid.Y - t.Height / 2)); }
+                break;
+        }
+    }
+    private readonly Dictionary<string, System.Windows.Media.Imaging.BitmapImage?> _files = new();
+    private System.Windows.Media.Imaging.BitmapImage? Shown(string file) { if (_files.TryGetValue(file, out var b)) return b; if (_files.Count > 40) _files.Clear(); return _files[file] = MainWindow.Stored(file); }
 
     private Rect Place(PhysicalKey k) { double u = Unit, g = u * 0.055; return new Rect((k.X + Pad) * u + g, (k.Y + Pad + Top) * u + g, Math.Max(1, k.W * u - 2 * g), Math.Max(1, k.H * u - 2 * g)); }
 
@@ -86,10 +113,10 @@ internal sealed class KeyboardView : FrameworkElement
     {
         double u = Unit; if (u <= 1) return;
         if (Math.Abs(u - _labelScale) > 0.01) { _labels.Clear(); _labelScale = u; }
-        if (_build.Dial) DrawDock(d, u);
+        if (Dial) DrawDock(d, u);
         d.DrawRoundedRectangle(Body, Outline, new Rect(0.5, Top * u + 0.5, ActualWidth - 1, Math.Max(1, ActualHeight - Top * u - 1)), u * 0.42, u * 0.42);
-        if (_build.Dial) DrawDial(d, u);
-        var frame = _c.Lights.Frame; double level = 0.25 + 0.75 * _c.Config.Brightness / 100.0;
+        if (Dial) DrawDial(d, u); if (_shape is { } with) foreach (var p in with.Parts) DrawPart(d, p, u);
+        _tile = 0; var frame = _c.Lights.Frame; double level = 0.25 + 0.75 * _c.Config.Brightness / 100.0;
         foreach (var k in _keys.Concat(Displays()))
         {
             int rgb = k.Led >= 0 ? Lighting.Rgb.Scale(frame[k.Led], level) : 0;
@@ -108,11 +135,11 @@ internal sealed class KeyboardView : FrameworkElement
 
     private FormattedText Label(PhysicalKey k, bool dark, double u)
     {
-        if (_labels.TryGetValue((k.Id, dark), out var t)) return t;
+        if (_labels.TryGetValue((k.Id < 0 ? -1000 - k.Label.GetHashCode() % 100000 : k.Id, dark), out var t)) return t;
         string cap = L.Cap(k.Label); double size = cap.Length <= 1 ? u * 0.34 : cap.Length <= 3 ? u * 0.27 : u * 0.22;
         t = new FormattedText(cap, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal),
             Math.Max(5, size), dark ? Theme.B("#D5DEE4") : Theme.Night, VisualTreeHelper.GetDpi(this).PixelsPerDip);
-        return _labels[(k.Id, dark)] = t;
+        return _labels[(k.Id < 0 ? -1000 - k.Label.GetHashCode() % 100000 : k.Id, dark)] = t;
     }
 
     private readonly System.Windows.Media.Imaging.BitmapImage?[] _pictures = new System.Windows.Media.Imaging.BitmapImage?[4]; private readonly DateTime[] _read = new DateTime[4];
