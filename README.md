@@ -11,10 +11,10 @@ Un solo programa para el teclado, el ratón y los auriculares, en lugar de uno p
 - **Luces de la habitación** (Philips Hue, Yeelight, Govee) que saben dónde están respecto al monitor. Las tiras LED se colocan sobre un dibujo de la pantalla y, si el modelo lo permite, cada tramo lleva su color.
 - **Corrige cada auricular según su modelo:** miles de ellos, con las mediciones del proyecto [AutoEq](https://github.com/jaakkopasanen/AutoEq) (MIT).
 - **Avisa de firmware nuevo** en Logitech, según sus notas oficiales; en Corsair muestra tu versión y abre su herramienta oficial. Veletapp nunca instala firmware.
-- **Perfiles por tipo de juego** con un clic, y otros desde un enlace.
-- **Luces que siguen la pantalla** en cualquier juego, y otros doce efectos.
+- **Perfiles por juego** (Counter-Strike 2, League of Legends, Dota 2, VALORANT, Fortnite y más) **o por tipo de juego** con un clic, y otros desde un enlace.
+- **Luces que siguen la pantalla** en cualquier juego, y otros doce efectos. Reconoce más de mil juegos y adapta la rapidez y la oscuridad a cada tipo; si quieres, deja fijas las teclas del juego.
 - **Teclas a tu gusto:** abrir programas, atajos, macros, textos, OBS, Discord o Spotify, con una función al pulsar y otra al mantener.
-- **Sensibilidad y frecuencia del ratón**, con niveles y un ajuste distinto para cada juego.
+- **Sensibilidad y frecuencia del ratón**, con niveles y un ajuste distinto para cada juego. La frecuencia puede subir sola al jugar y bajar después.
 - **Ecualizador que cambia solo según el juego**, en cualquier auricular. Usa [Equalizer APO](https://sourceforge.net/projects/equalizerapo/).
 - **Todas las baterías en un sitio**, también las de aparatos Bluetooth y mandos, con icono junto al reloj.
 - **Luces según la partida** en Counter-Strike 2, Dota 2, League of Legends, Rocket League y War Thunder: vida, munición o maná, la bomba, el marcador y los goles, o el combustible y la potencia. Usa solo los datos que cada juego ofrece, sin tocar su memoria.

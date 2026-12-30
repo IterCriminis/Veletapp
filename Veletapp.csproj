@@ -4,7 +4,7 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <RootNamespace>Veletapp</RootNamespace>
     <AssemblyName>Veletapp</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>1.3.0</Version>
     <Nullable>enable</Nullable>
     <LangVersion>12.0</LangVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -27,6 +27,7 @@
     <Compile Remove="app\**;bin\**;obj\**;Devices\LogitechMouse.cs;Devices\CorsairHeadset.cs;tests\**" />
     <Resource Include="veletapp.ico" />
     <EmbeddedResource Include="UI\Drawings.txt" LogicalName="dibujos" />
+    <EmbeddedResource Include="Sound\juegos.txt" LogicalName="juegos" />
     <EmbeddedResource Include="Idiomas\*.txt" LogicalName="idiomas/%(Filename)%(Extension)" />
     <EmbeddedResource Include="StreamDeck\plugin\*.*" LogicalName="plugin/%(Filename)%(Extension)" />
     <EmbeddedResource Include="StreamDeck\plugin\img\*.*" LogicalName="plugin/img/%(Filename)%(Extension)" />

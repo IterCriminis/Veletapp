@@ -8,13 +8,13 @@ One program for your keyboard, mouse and headset instead of one per brand. It st
 
 ## What it does
 
-- **Lights that follow the screen** in any game, plus twelve other effects.
+- **Lights that follow the screen** in any game, plus twelve other effects. It recognizes over a thousand games and suits the pace and darkness to each kind; optionally, the game's own keys stay lit.
 - **Room lights** (Philips Hue, Yeelight, Govee) that know where they are around the monitor. LED strips are placed on a drawing of the screen and, where the model allows it, show a different color in each section.
 - **Headphones corrected by model:** thousands of them, with the measurements of the [AutoEq](https://github.com/jaakkopasanen/AutoEq) project (MIT).
 - **New firmware notices** for Logitech, from its own release notes; for Corsair it shows your version and opens its official tool. Veletapp never installs firmware itself.
-- **Profiles by kind of game** in one click, and others from a link.
+- **Profiles for a game** (Counter-Strike 2, League of Legends, Dota 2, VALORANT, Fortnite and more) **or a kind of game** in one click, and others from a link.
 - **Remapped keys:** programs, shortcuts, macros, text, OBS, Discord or Spotify, with one job for a tap and another for a long press.
-- **Mouse sensitivity and polling rate**, with steps and a setting for each game.
+- **Mouse sensitivity and polling rate**, with steps and a setting for each game. The polling rate can go up by itself while you play and down afterwards.
 - **An equalizer that changes with the game**, on any headphones, through [Equalizer APO](https://sourceforge.net/projects/equalizerapo/).
 - **Every battery in one place**, Bluetooth devices and controllers included, with tray icons.
 - **Lights that follow the match** in Counter-Strike 2, Dota 2, League of Legends, Rocket League and War Thunder: health, ammo or mana, the bomb, the score and goals, or fuel and throttle. It only uses the data each game offers and never touches its memory.
