@@ -66,7 +66,7 @@ internal sealed partial class LogitechDevice : Peripheral
         if (Name.Length == 0) Name = "Logitech"; int type = CallFeature(0x0005, 2) is { } t ? t[0] : -1;
         if (type == 7) return false;                                                                    // the receiver itself
         Kind = Has(0x8300) || Has(0x1F20) || type == 8 ? DeviceKind.Auriculares : type is 0 or 2 ? DeviceKind.Teclado : type is 3 or 5 || HasDpi ? DeviceKind.Raton : Has(0x8080) || Has(0x8081) ? DeviceKind.Teclado : DeviceKind.Otro;
-        Lights = Has(0x8081) || Has(0x8080) && _long is not null ? LightKind.Keys : Has(0x8070) || Has(0x8071) ? LightKind.Fixed : LightKind.None;
+        Lights = Has(0x8081) || Has(0x8080) && _long is not null ? LightKind.Keys : Has(0x8070) || Has(0x8071) ? LightKind.Whole : LightKind.None;
         return true;
     }
 
@@ -125,10 +125,15 @@ internal sealed partial class LogitechDevice : Peripheral
         if (!_ours)
         {
             // From here on the PC draws; its own effects would paint over ours.
-            TakeControl(true); CallFeature(0x8071, 5, 1, 3, 5); CallFeature(0x8070, 8, 1); _ours = true; _shown.Clear();
+            TakeControl(true); CallFeature(0x8071, 5, 1, 3, 5); CallFeature(0x8070, 8, 1); _ours = true; _shown.Clear(); _still = null;
             if (Lights == LightKind.Keys) PlainColor(0);
         }
-        if (Lights == LightKind.Fixed) { if (_shown.TryGetValue(-1, out int now) && now == rest) return true; _shown[-1] = rest; return PlainColor(rest); }
+        if (Lights == LightKind.Whole)
+        {
+            // Each change is a message for every zone, and the radio also carries the movement: only what is seen.
+            long t = Environment.TickCount64; if (_shown.TryGetValue(-1, out int now) && (now == rest || t - _all < 200 || t - _all < 1500 && Near(now, rest))) return true;
+            _all = t; _shown[-1] = rest; return PlainColor(rest);
+        }
         if (Environment.TickCount64 - _all > 5000) { _all = Environment.TickCount64; _shown.Clear(); }
         var change = new List<(int Usage, int Color)>();
         foreach (int u in Usages) { int c = key(u) ?? rest; if (!_shown.TryGetValue(u, out int old) || old != c) change.Add((u, c)); }
@@ -161,19 +166,29 @@ internal sealed partial class LogitechDevice : Peripheral
         return CallFeature(0x8081, 7, 0) is not null && any;
     }
 
-    /// <summary>One still colour in every zone. Not for moving pictures: it isn't known which models store it.</summary>
+    internal static bool Near(int a, int b) => Math.Abs((a >> 16 & 255) - (b >> 16 & 255)) + Math.Abs((a >> 8 & 255) - (b >> 8 & 255)) + Math.Abs((a & 255) - (b & 255)) < 12;
+    /// <summary>Where the still colour is in each zone; it takes many questions, so only the first time.</summary>
+    private List<(byte Zone, byte Effect)>? _still;
+
+    /// <summary>One still colour in every zone, until it is switched off: it isn't stored.</summary>
     private bool PlainColor(int c)
     {
-        bool ok = false; byte r = (byte)(c >> 16), g = (byte)(c >> 8), b = (byte)c;
+        bool ok = false; byte r = (byte)(c >> 16), g = (byte)(c >> 8), b = (byte)c; var found = _still ?? Still(); if (found.Count > 0) _still = found;
+        foreach (var (z, e) in found) ok |= (Has(0x8071) ? CallFeature(0x8071, 1, z, e, r, g, b, 0, 0, 0, 0, 0, 0, 0, 1) : CallFeature(0x8070, 3, z, e, r, g, b, 0, 0, 0, 0, 0, 0, 0, 0)) is not null;
+        return ok;
+    }
+    private List<(byte, byte)> Still()
+    {
+        var l = new List<(byte, byte)>();
         if (CallFeature(0x8071, 0, 0xFF, 0xFF, 0) is { } n)
             for (byte z = 0; z < Math.Min((int)n[2], 8); z++)
                 if (CallFeature(0x8071, 0, z, 0xFF, 0) is { } i) for (byte e = 0; e < Math.Min((int)i[4], 16); e++)
-                    if (CallFeature(0x8071, 0, z, e, 0) is { } x && (x[2] << 8 | x[3]) == 1) { ok |= CallFeature(0x8071, 1, z, e, r, g, b, 0, 0, 0, 0, 0, 0, 0, 1) is not null; break; }
+                    if (CallFeature(0x8071, 0, z, e, 0) is { } x && (x[2] << 8 | x[3]) == 1) { l.Add((z, e)); break; }
         if (!Has(0x8071) && CallFeature(0x8070, 0) is { } m)
             for (byte z = 0; z < Math.Min((int)m[0], (byte)8); z++)
                 if (CallFeature(0x8070, 1, z, 0xFF, 0) is { } i) for (byte e = 0; e < Math.Min((int)i[3], 16); e++)
-                    if (CallFeature(0x8070, 2, z, e, 0) is { } x && (x[2] << 8 | x[3]) == 1) { ok |= CallFeature(0x8070, 3, z, e, r, g, b) is not null; break; }
-        return ok;
+                    if (CallFeature(0x8070, 2, z, e, 0) is { } x && (x[2] << 8 | x[3]) == 1) { l.Add((z, e)); break; }
+        return l;
     }
 
     public override void ReleaseLights() { if (!_ours) return; _ours = false; _shown.Clear(); CallFeature(0x8071, 5, 1, 0, 0); CallFeature(0x8070, 8, 0); TakeControl(false); }

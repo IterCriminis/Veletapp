@@ -18,6 +18,29 @@ internal sealed class RazerDevice : Peripheral
     internal static readonly Dictionary<int, Model> Models = Table.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(l => l.Split(' ', 6))
         .ToDictionary(p => Convert.ToInt32(p[0], 16), p => new Model(p[1] == "M", int.Parse(p[2]), int.Parse(p[3]), int.Parse(p[4]), p[5]));
 
+    /// <summary>The mice whose lights are a few loose ones, each with its number: 0 all, 1 wheel, 4 logo, 5 the rest.</summary>
+    internal static readonly Dictionary<int, byte[]> Loose = new (byte[] Leds, int[] Mice)[]
+    {
+        (new byte[] { 4, 1 }, new[] { 0x0071, 0x0043, 0x0037, 0x005B, 0x0054, 0x006E }), (new byte[] { 4 }, new[] { 0x006A, 0x006B, 0x0098, 0x0091, 0x00A3 }), (new byte[] { 5 }, new[] { 0x0048 }),
+        (new byte[] { 1 }, new[] { 0x0025, 0x0024, 0x001F, 0x00B9 }), (new byte[] { 5, 1 }, new[] { 0x003E, 0x003F }), (new byte[] { 0 }, new[] { 0x00AF, 0x00B0, 0x00DA, 0x00DB, 0x00C7, 0x00C8, 0x00D0, 0x00D1 }),
+    }.SelectMany(x => x.Mice.Select(m => (m, x.Leds))).ToDictionary(x => x.m, x => x.Leds);
+    private int _rest = -1; private long _painted;
+
+    /// <summary>One still colour in each of those lights, without storing it.</summary>
+    private bool PaintLoose(byte[] leds, int c)
+    {
+        long now = Environment.TickCount64; if (c == _rest && now - _painted < 10000 || now - _painted < 90) return true; byte r = (byte)(c >> 16), g = (byte)(c >> 8), b = (byte)c; bool ok = true;
+        foreach (byte l in leds)
+        {
+            if (_new != false && Ask(0x0F, 2, 9, 0, l, 1, 0, 0, 1, r, g, b) is not null) { _new = true; continue; }
+            if (_new == true) { ok = false; continue; }
+            // The older language: switch it on, its colour, and that it stays still.
+            if (_rest < 0) { Ask(3, 0, 3, 0, l, 1); Ask(3, 2, 3, 0, l, 0); }
+            if (Ask(3, 1, 5, 0, l, r, g, b) is not null) _new = false; else ok = false;
+        }
+        if (ok) { _rest = c; _painted = now; } return ok;
+    }
+
     public static bool IsChannel(HidInfo i) => i.Vendor == Vendor && i.FeatureLength == Size && Models.ContainsKey(i.Product);
 
     private RazerDevice(HidPort p, HidInfo i, byte id) : base(p)
@@ -25,7 +48,7 @@ internal sealed class RazerDevice : Peripheral
         _id = id; Product = i.Product; _m = Models[i.Product]; Name = "Razer " + _m.Name; Kind = _m.Mouse ? DeviceKind.Raton : DeviceKind.Teclado;
         HasBattery = Ask(7, 0x80, 2) is { } b && b[1] > 0; HasDpi = _m.Mouse && Ask(4, 0x85, 7, 0) is not null;
         _fast = Ask(0, 0xC0, 1) is not null; HasRate = _m.Mouse && (_fast || Ask(0, 0x85, 1) is not null);
-        Lights = _m.Rows * _m.Cols == 0 ? LightKind.None : _m.Mouse || _m.Rows == 1 ? LightKind.Whole : LightKind.Keys;
+        Lights = _m.Rows * _m.Cols == 0 ? Loose.ContainsKey(Product) ? LightKind.Whole : LightKind.None : _m.Mouse || _m.Rows == 1 ? LightKind.Whole : LightKind.Keys;
     }
 
     /// <summary>Every family answers to its own number: the one that gets an answer is the right one.</summary>
@@ -102,6 +125,7 @@ internal sealed class RazerDevice : Peripheral
 
     public override bool Paint(Func<int, int?> key, int rest)
     {
+        if (Loose.TryGetValue(Product, out var loose)) return PaintLoose(loose, rest);
         Func<int, int?> k = Lights == LightKind.Whole ? _ => rest : key;
         // The newer language first; from then on only one row in forty is asked whether it arrived.
         if (_new is null) { if (Ask(0x0F, 3, 0x47, Row(0, _m.Cols, false, k, rest)) is not null) _new = true; else if (Ask(3, 0x0B, 0x46, Row(0, _m.Cols, true, k, rest)) is not null) _new = false; else return false; }
@@ -113,7 +137,11 @@ internal sealed class RazerDevice : Peripheral
         }
         return ok & Port.Settings(_new == true ? Report(_id, 0x0F, 2, 0x0C, 0, 0, 8) : Report(_id, 3, 0x0A, 2, 5, 1));
     }
-    public override void ReleaseLights() { if (_new == true) Ask(0x0F, 2, 6, 1, 0, 3); else if (_new == false) Ask(3, 0x0A, 1, 4); }
+    public override void ReleaseLights()
+    {
+        if (Loose.TryGetValue(Product, out var loose)) { foreach (byte l in loose) if (_new == true) Ask(0x0F, 2, 6, 0, l, 3); else if (_new == false) Ask(3, 2, 3, 0, l, 4); _rest = -1; return; }
+        if (_new == true) Ask(0x0F, 2, 6, 1, 0, 3); else if (_new == false) Ask(3, 0x0A, 1, 4);
+    }
 
     /// <summary>Number, mouse or keyboard, rows and columns of lights, highest DPI, name.</summary>
     private const string Table = """
@@ -268,7 +296,7 @@ internal sealed class RazerDevice : Peripheral
         0015 M 0 0 5600 Naga
         002E M 0 0 5600 Naga 2012
         0053 M 1 3 16000 Naga Chroma
-        0067 M 0 0 16000 Naga Trinity
+        0067 M 1 3 16000 Naga Trinity
         0041 M 0 0 5600 Naga Hex
         0036 M 0 0 5600 Naga Hex (Red)
         0034 M 0 0 8200 Taipan
@@ -348,8 +376,8 @@ internal sealed class RazerDevice : Peripheral
         00B4 M 0 0 30000 Naga V2 HyperSpeed
         00B8 M 0 0 30000 Viper V3 HyperSpeed
         00B9 M 0 0 18000 Basilisk V3 X HyperSpeed
-        00D3 M 0 0 18000 Basilisk Mobile
-        00D4 M 0 0 18000 Basilisk Mobile
+        00D3 M 1 2 18000 Basilisk Mobile
+        00D4 M 1 2 18000 Basilisk Mobile
         00BE M 0 0 45000 DeathAdder V4 Pro
         00BF M 0 0 45000 DeathAdder V4 Pro
         00C0 M 0 0 35000 Viper V3 Pro

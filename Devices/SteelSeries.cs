@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Veletapp.Devices;
 
-/// <summary>SteelSeries' wireless headsets and mice: only their battery. What each model answers comes
+/// <summary>SteelSeries' wireless headsets, only their battery, and mice, also their lights. What each model answers comes
 /// from HeadsetControl (GPL) and rivalcfg (WTFPL). Never tried on a real one.</summary>
 internal sealed class SteelSeriesDevice : Peripheral
 {
@@ -66,8 +66,19 @@ internal sealed class SteelSeriesDevice : Peripheral
 
     public static bool IsChannel(HidInfo i) => i.Vendor == Vendor && i.UsagePage >= 0xFF00 && i.OutLength > 1 && i.InLength > 2 && Models.ContainsKey(i.Product);
 
-    private SteelSeriesDevice(HidPort p, HidInfo i) : base(p) { Product = i.Product; (_how, string n) = Models[i.Product]; Name = "SteelSeries " + n; Kind = _how is "aire" or "cable" ? DeviceKind.Raton : DeviceKind.Auriculares; }
+    private SteelSeriesDevice(HidPort p, HidInfo i) : base(p) { Product = i.Product; (_how, string n) = Models[i.Product]; Name = "SteelSeries " + n; Kind = _how is "aire" or "cable" ? DeviceKind.Raton : DeviceKind.Auriculares; Lights = Kind == DeviceKind.Raton ? LightKind.Whole : LightKind.None; _zones = n.StartsWith("Aerox") ? 3 : 1; }
+    private readonly int _zones; private int _rest = -1; private long _painted;
     public static SteelSeriesDevice? Try(HidPort p, HidInfo i) { var d = new SteelSeriesDevice(p, i); return d.Battery() is null ? null : d; }
+
+    /// <summary>The colour of one of its lights. It forgets it when switched off: storing is another message.</summary>
+    internal static byte[] Colour(string how, int zone, int c) => new byte[] { 0, (byte)(how == "aire" ? 0x61 : 0x21), 1, (byte)zone, (byte)(c >> 16), (byte)(c >> 8), (byte)c };
+    public override bool Paint(Func<int, int?> key, int rest)
+    {
+        long now = Environment.TickCount64; if (rest == _rest && now - _painted < 10000 || now - _painted < 120) return true; bool ok = true;
+        for (int z = 0; z < _zones; z++) ok &= Port.Send(Colour(_how, z, rest)); if (ok) { _rest = rest; _painted = now; } return ok;
+    }
+    /// <summary>Its own rainbow, which is how it comes from the shop.</summary>
+    public override void ReleaseLights() { Port.Send(new byte[] { 0, (byte)(_how == "aire" ? 0x62 : 0x22), 0xFF }); _rest = -1; }
 
     internal static byte[] Question(string how) => how switch
     { "siete" => new byte[] { 6, 0x18 }, "uno" => new byte[] { 6, 0x12 }, "pro" => new byte[] { 6, 0xB0 }, "aire" => new byte[] { 0, 0xD2 }, "cable" => new byte[] { 0, 0x92 }, _ => new byte[] { 0, 0xB0 } };

@@ -11,7 +11,7 @@ internal static class Desk
     internal static readonly (string Id, string Name)[] Headphones = { ("cascos-micro", "Cascos con micrófono"), ("cascos", "Cascos"), ("boton", "De botón"), ("goma", "De botón, alargados"), ("patilla", "De botón, blancos con patilla"), ("cable", "De cable") };
     internal static readonly (string Id, string Name)[] Pads = { ("mando-xbox", "Xbox"), ("mando-dualsense", "DualSense"), ("mando-dualshock", "DualShock"), ("mando-switch", "Switch Pro"), ("mando-joycon", "Joy-Con"), ("mando-stadia", "Stadia"), ("mando", "Otro mando") };
 
-    /// <summary>Which drawing suits a device, going by its name; "" = its kind has only one.</summary>
+    /// <summary>Which drawing suits a device, going by its name; for keyboards, their size and what they have. "" = its kind has only one.</summary>
     internal static string Look(DeviceKind kind, string name)
     {
         bool Has(params string[] w) => w.Any(x => name.Contains(x, StringComparison.OrdinalIgnoreCase));
@@ -24,7 +24,7 @@ internal static class Desk
         if (kind == DeviceKind.Mando)
             return Has("stadia") ? "mando-stadia" : Has("dualsense") ? "mando-dualsense" : Has("joy-con") ? "mando-joycon" : Has("xbox") ? "mando-xbox" : Has("8bitdo", "luna") ? "mando" : Has("dualshock") || name.Equals("Wireless Controller", StringComparison.OrdinalIgnoreCase) ? "mando-dualshock"
                 : Has("switch") || name.Equals("Pro Controller", StringComparison.OrdinalIgnoreCase) ? "mando-switch" : "mando";
-        return "";
+        return kind == DeviceKind.Teclado ? Keyboard.BoardShape.SpecOf(name) : kind == DeviceKind.Raton ? Keyboard.BoardShape.MouseOf(name) : "";
     }
 
     /// <summary>Headphones plugged in that nobody else knows of: on a cable, or with a receiver of their own.

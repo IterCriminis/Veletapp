@@ -15,7 +15,10 @@ internal sealed class CorsairDevice : Peripheral
     private readonly byte _target; private readonly int _id, _out; private int _leds; private bool _typed; private byte _handle; private bool _software; private int _wait = 400;
     public override string Maker => "Corsair";
 
-    private CorsairDevice(HidPort p, HidInfo i, byte target) : base(p) { _target = target; _out = i.OutLength; _id = i.OutLength == 64 ? 2 : 0; }
+    private CorsairDevice(HidPort p, HidInfo i, byte target) : base(p) { _target = target; _out = i.OutLength; _id = i.OutLength == 64 ? 2 : 0; Product = i.Product; if (LongHeader(i.Product)) { _lead = 2; _out -= 2; } }
+    /// <summary>The ones from 2025 on put two more bytes before the order, and their answers too.</summary>
+    internal static bool LongHeader(int product) => product is 0x2B0C or 0x2B0D or 0x2B0E or 0x2B0F or 0x2B21;
+    public int Product { get; } private readonly int _lead;
 
     /// <summary>Mice, keyboards and headsets; coolers and hubs share the page but not the numbers.</summary>
     public static bool IsChannel(HidInfo i) => i.Vendor == Vendor && i.UsagePage == 0xFF42 && i.Usage == 1 && i.OutLength >= 33 && (i.Product >> 8) is 0x0A or 0x1B or 0x2A or 0x2B;
@@ -57,7 +60,13 @@ internal sealed class CorsairDevice : Peripheral
         return r;
     }
 
-    private byte[]? Ask(byte[] r) => Port.Ask(r, a => a.Length >= 8 && a[1] == _target - 8 && a[2] == r[2], _wait);
+    private byte[]? Ask(byte[] r)
+    {
+        if (_lead == 0) return Port.Ask(r, a => a.Length >= 8 && a[1] == _target - 8 && a[2] == r[2], _wait);
+        return Port.Ask(Longer(r), a => a.Length >= 10 && a[1] == 0 && a[4] == r[2], _wait) is { } b ? Shorter(b) : null;
+    }
+    internal static byte[] Longer(byte[] r) { var o = new byte[r.Length + 2]; o[0] = r[0]; o[2] = 1; Array.Copy(r, 2, o, 4, r.Length - 2); return o; }
+    internal static byte[] Shorter(byte[] a) { var o = new byte[a.Length - 2]; o[0] = a[0]; Array.Copy(a, 4, o, 2, a.Length - 4); return o; }
     private int? Read(byte property) => Ask(Question(Get, property)) is { } a && a[3] == 0 ? BitConverter.ToInt32(a, 4) : null;
     private bool Write(byte property, int value) => Ask(Question(Set, property, value)) is { } a && a[3] == 0;
 
@@ -137,6 +146,65 @@ internal sealed class CorsairDevice : Peripheral
             if (typed) { d[2 + 3 * i] = (byte)(c[i] >> 16); d[3 + 3 * i] = (byte)(c[i] >> 8); d[4 + 3 * i] = (byte)c[i]; }
             else { d[i] = (byte)(c[i] >> 16); d[leds + i] = (byte)(c[i] >> 8); d[2 * leds + i] = (byte)c[i]; }
         return d;
+    }
+
+    // ---- the little screen of the Vanguards ----------------------------------------------------
+    // Its pictures are files inside the keyboard, the ones Corsair Web Hub puts there. Only the points of
+    // one that is already there are changed, so nothing else can be damaged. How it goes was worked out
+    // by KeychronNapeBatteryWidget (GPL) on a Vanguard Pro 96.
+
+    public const int ScreenWidth = 248, ScreenHeight = 170; internal const int PictureSize = 54 + ScreenWidth * ScreenHeight * 2 + 6;
+    public bool HasScreen => _lead > 0 && Product != 0x2B0C;
+    private static readonly byte[] PictureHead = Convert.FromHexString("4800424d9c490100000000003600000028000000f8000000aa000000010010000300000060490100130b0000130b0000000000000000");
+
+    private byte[]? Order(byte command, params byte[] rest) { var r = new byte[_out]; r[0] = (byte)_id; r[1] = _target; r[2] = command; rest.CopyTo(r, 3); return Ask(r) is { } a && a[3] == 0 ? a : null; }
+    private bool Open(int file) => Order(0x0D, 0, (byte)file, (byte)(file >> 8)) is not null;
+    private void CloseFile() => Order(5, 1, 0);
+    private int Length() => Order(9) is { } a ? BitConverter.ToInt32(a, 6) : -1;
+    private byte[]? ReadFile(int file, int most = 4096)
+    {
+        if (!Open(file)) return null;
+        try
+        {
+            int size = Length(); if (size <= 0 || size > most) return null; var all = new List<byte>();
+            while (all.Count < size) { if (Order(8) is not { } a) return null; all.AddRange(a.Skip(4)); }
+            return all.Take(size).ToArray();
+        }
+        finally { CloseFile(); }
+    }
+    internal static int[] ScreenList(byte[] f) => f.Length > 3 && f[0] == 0x37 && f[1] == 0 ? Enumerable.Range(0, Math.Min(f[3], (f.Length - 4) / 2)).Select(i => f[4 + i * 2] | f[5 + i * 2] << 8).ToArray() : Array.Empty<int>();
+
+    /// <summary>The pictures on show, in order. The first profile inside the keyboard has the list.</summary>
+    private List<int> ScreenPictures()
+    {
+        var l = new List<int>(); if (ReadFile(0x0F) is not { Length: >= 6 } index || ReadFile(index[4] | index[5] << 8) is not { Length: > 4 } head || ReadFile(head[^2] | head[^1] << 8) is not { } list) return l;
+        foreach (int w in ScreenList(list)) if (ReadFile(w) is { Length: >= 4 } f && f[0] == 0x38 && f[1] == 0) l.Add(f[2] | f[3] << 8); return l;
+    }
+    internal static byte[] PictureFile(byte[] points, DateTimeOffset now) => PictureHead.Concat(points).Concat(new byte[2]).Concat(BitConverter.GetBytes((uint)now.ToUnixTimeSeconds())).ToArray();
+
+    /// <summary>Puts a picture in the keyboard, two bytes for each point. null = done; otherwise, what went wrong.</summary>
+    public string? StoreScreen(byte[] points, Action<int> progress)
+    {
+        if (points.Length != ScreenWidth * ScreenHeight * 2) return "la imagen no tiene el tamaño de la pantalla"; int before = _wait; _wait = 1500;
+        try
+        {
+            int file = 0; foreach (int f in ScreenPictures()) { if (!Open(f)) continue; int size = Length(); CloseFile(); if (size == PictureSize) { file = f; break; } }
+            if (file == 0) return "no encuentro ninguna imagen dentro del teclado. Pon una con Corsair Web Hub la primera vez";
+            var data = PictureFile(points, DateTimeOffset.UtcNow); bool was = _software; if (!Write(Mode, 2)) return "el teclado no contesta";
+            try
+            {
+                if (!Open(file)) return "el teclado no deja cambiar la imagen"; int first = _out - 8, more = _out - 4;
+                try
+                {
+                    int n = Math.Min(first, data.Length); if (Order(6, new byte[] { 0 }.Concat(BitConverter.GetBytes(data.Length)).Concat(data.Take(n)).ToArray()) is null) return "el teclado ha rechazado la imagen";
+                    while (n < data.Length) { int k = Math.Min(more, data.Length - n); if (Order(7, new byte[] { 0 }.Concat(data.Skip(n).Take(k)).ToArray()) is null) return "se ha cortado a la mitad. Vuelve a intentarlo"; n += k; progress(n * 100 / data.Length); }
+                }
+                finally { CloseFile(); }
+            }
+            finally { if (!was) Write(Mode, 1); }
+            return null;
+        }
+        finally { _wait = before; }
     }
 
     public override void ReleaseLights() { if (!_painting) return; _painting = false; if (!_managed && _software) Software(false); else _open = false; }

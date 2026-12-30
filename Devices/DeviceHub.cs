@@ -34,6 +34,9 @@ internal sealed class DeviceHub : IDisposable
     private Peripheral? _headset => _all.FirstOrDefault(d => d.Kind == DeviceKind.Auriculares);
     public IReadOnlyList<Gadget> Gadgets => _all.Select(d => new Gadget(d.Id, d.Name, d.Maker, d.Kind, d.Lights, d == _mouse || d == _headset)).ToArray();
     public Gadget? Mouse => Gadgets.FirstOrDefault(g => g.Main && g.Kind == DeviceKind.Raton); public Gadget? Headset => Gadgets.FirstOrDefault(g => g.Main && g.Kind == DeviceKind.Auriculares);
+    /// <summary>A keyboard with a little screen of its own that we can fill, or null.</summary>
+    public string? ScreenBoard => _all.OfType<CorsairDevice>().FirstOrDefault(d => d.HasScreen)?.Name;
+    public Task<string?> StoreScreen(byte[] points, Action<int> progress) => Task.Run(() => { if (_all.OfType<CorsairDevice>().FirstOrDefault(d => d.HasScreen) is not { } d) return "el teclado no está conectado"; lock (d) return d.StoreScreen(points, progress); });
     public int MaxDpi => _mouse?.MaxDpi ?? 25600;
     public bool CanStore => _mouse is LogitechDevice;
     private volatile DeviceState[] _states = Array.Empty<DeviceState>(); private readonly HashSet<string> _warned = new();
@@ -194,9 +197,20 @@ internal sealed class DeviceHub : IDisposable
 
     // ---- lights --------------------------------------------------------------------------------
 
-    /// <summary>"" its own effect, "seguir" the keyboard's picture, or a colour.</summary>
+    /// <summary>"" its own effect, "seguir" the keyboard's picture, "arcoiris", "respirar" and a colour, or just a colour.</summary>
     public string LightsOf(string id) => _cfg.Gadgets.TryGetValue(id, out var v) ? v : "";
     public void SetLights(string id, string what) { var g = new Dictionary<string, string>(_cfg.Gadgets); if (what == "") g.Remove(id); else g[id] = what; _cfg.Gadgets = g; Remembered?.Invoke(); }
+
+    /// <summary>The colour that goes with a choice at a given second. Headsets change slowly: their radio is busy with the sound.</summary>
+    internal static int ColourOf(string want, double t, bool headset)
+    {
+        if (want == "arcoiris") { double h = t / (headset ? 45 : 9) % 1 * 6; double F(double n) => Math.Clamp(Math.Abs((h + n) % 6 - 3) - 1, 0, 1); return (int)(F(0) * 255) << 16 | (int)(F(4) * 255) << 8 | (int)(F(2) * 255); }
+        bool breathe = want.StartsWith("respirar"); int c = Lighting.Rgb.TryParse(breathe ? want[8..].Trim() : want, out int v) ? v : 0x30D158;
+        return breathe ? Peripheral.Dim(c, (int)(54 + 46 * Math.Sin(t * Math.PI / 2))) : c;
+    }
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> _lit = new();
+    /// <summary>The colour a device is showing because we say so, or null.</summary>
+    public int? Lit(string name) => _lit.TryGetValue(name, out int c) ? c : null;
 
     private void PaintLoop()
     {
@@ -210,12 +224,12 @@ internal sealed class DeviceHub : IDisposable
                 if (d.Lights == LightKind.None) continue; string want = LightsOf(d.Id);
                 try
                 {
-                    if (want == "") { if (painted.Remove(d)) lock (d) d.ReleaseLights(); continue; }
+                    if (want == "") { _lit.TryRemove(d.Name, out _); if (painted.Remove(d)) lock (d) d.ReleaseLights(); continue; }
                     if (bad.GetValueOrDefault(d) > 40) continue;
-                    if (d.Kind == DeviceKind.Auriculares) { if (Environment.TickCount64 - quiet.GetValueOrDefault(d) < (want == "seguir" ? 1500 : 5000)) continue; quiet[d] = Environment.TickCount64; }
+                    if (d.Kind == DeviceKind.Auriculares) { if (Environment.TickCount64 - quiet.GetValueOrDefault(d) < (want is "seguir" or "arcoiris" ? 1500 : 5000)) continue; quiet[d] = Environment.TickCount64; }
                     if (now.Frame is null) now = _picture();
-                    bool follow = want == "seguir" && d.Lights != LightKind.Fixed; int c = Lighting.Rgb.TryParse(want, out int v) ? v : 0x30D158; bool ok;
-                    lock (d) ok = d.Gone || (follow ? d.Paint(Peripheral.KeysOf(now.Frame!, now.Brightness), Peripheral.Average(now.Band!)) : d.Paint(_ => null, Peripheral.Dim(c, now.Brightness)));
+                    bool follow = want == "seguir" && d.Lights != LightKind.Fixed; int c = follow ? Peripheral.Average(now.Band!) : Peripheral.Dim(ColourOf(want, Environment.TickCount64 / 1000.0, d.Kind == DeviceKind.Auriculares), now.Brightness); bool ok;
+                    lock (d) ok = d.Gone || (follow ? d.Paint(Peripheral.KeysOf(now.Frame!, now.Brightness), c) : d.Paint(_ => null, c)); _lit[d.Name] = c;
                     if (painted.Add(d)) Say($"[Luces] {d.Name}: {(ok ? "aceptadas" : "no contesta")}");
                     bad[d] = ok ? 0 : bad.GetValueOrDefault(d) + 1; if (bad[d] == 41) Log.Write($"[Luces] {d.Name} no acepta colores, lo dejo");
                 }

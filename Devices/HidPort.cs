@@ -17,6 +17,10 @@ internal sealed class HidPort : IDisposable
     private readonly object _ask = new(), _wait = new(); private Func<byte[], bool>? _match; private byte[]? _answer;
 
     public bool Closed => _closed;
+    /// <summary>Everything that arrives, answers included. Reader thread.</summary>
+    public event Action<byte[]>? Got;
+    /// <summary>Changes a settings page of a device that is open for messages.</summary>
+    public bool Feature(byte[] report) { if (_closed || _s is null) return false; try { return HidD_SetFeature(_s.SafeFileHandle, report, report.Length); } catch (ObjectDisposedException) { return false; } }
 
     private HidPort(SafeFileHandle h, HidInfo i)
     {
@@ -121,6 +125,7 @@ internal sealed class HidPort : IDisposable
                 int n = _s!.ReadAsync(buf, 0, buf.Length).GetAwaiter().GetResult();
                 if (n <= 0) break;
                 var r = buf.AsSpan(0, n).ToArray();
+                Got?.Invoke(r);
                 lock (_wait) if (_match is not null && _answer is null && _match(r)) { _answer = r; Monitor.PulseAll(_wait); }
             }
         }

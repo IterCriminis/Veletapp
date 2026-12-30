@@ -60,11 +60,11 @@ internal static class CorsairModels
         1BC5 T0581 K100
         1B7D T0581 K100
         2B04 T0440 Makr 75
-        2B0C T0440 Galleon 100 SD
-        2B0E T0413 Vanguard 96 Pro
-        2B0D T0413 Vanguard 96
-        2B0F T0413 Vanguard 96 Wireless
-        2B21 T0434 Vanguard 99 Air
+        2B0C T1440 Galleon 100 SD
+        2B0E T1413 Vanguard 96 Pro
+        2B0D T1413 Vanguard 96
+        2B0F T1413 Vanguard 96 Wireless
+        2B21 T1434 Vanguard 99 Air
         2B31 T0413 Clipper Mini Pro 60
         1B93 M1 Katar Pro
         1BAC M1 Katar Pro XT
@@ -177,7 +177,16 @@ internal sealed class CorsairVoid : Peripheral
 {
     public override string Maker => "Corsair"; public override bool HasBattery => true;
     public static bool IsChannel(HidInfo i) => i.Vendor == CorsairDevice.Vendor && i.UsagePage == 0xFFC5 && i.Usage == 1 && i.OutLength >= 2;
-    public CorsairVoid(HidPort p, HidInfo i) : base(p) { Name = i.Name.Length > 0 ? i.Name.Replace("CORSAIR", "Corsair").Replace("Gaming Dongle", "").Replace("USB Adapter", "").Trim() : "Corsair Void"; Kind = DeviceKind.Auriculares; }
+    public CorsairVoid(HidPort p, HidInfo i) : base(p) { Name = i.Name.Length > 0 ? i.Name.Replace("CORSAIR", "Corsair").Replace("Gaming Dongle", "").Replace("USB Adapter", "").Trim() : "Corsair Void"; Kind = DeviceKind.Auriculares; Lights = i.Product is 0x0A51 or 0x0A55 ? LightKind.Whole : LightKind.None; }
+    private bool _ours; private int _rest = -1; private long _painted;
+    /// <summary>Red, green and blue of each side, each with its number.</summary>
+    internal static byte[] Colour(int c) { byte r = (byte)(c >> 16), g = (byte)(c >> 8), b = (byte)c; return new byte[] { 0xCB, 6, 0x1C, r, 0x1D, r, 0x16, g, 0x18, g, 0x17, b, 0x19, b }; }
+    public override bool Paint(Func<int, int?> key, int rest)
+    {
+        if (!_ours) { if (!Port.Send(new byte[] { 0xC8, 1, 0 })) return false; Port.Send(new byte[] { 0xC9, 0x64 }); Port.Send(new byte[] { 0xC9, 0x66 }); _ours = true; }
+        long now = Environment.TickCount64; if (rest == _rest && now - _painted < 30000) return true; _rest = rest; _painted = now; return Port.Send(Colour(rest));
+    }
+    public override void ReleaseLights() { if (_ours) Port.Send(new byte[] { 0xC8, 0, 0 }); _ours = false; _rest = -1; }
     public override (int Percent, bool Charging)? Battery() => Port.Ask(new byte[] { 0xC9, 0x64 }, a => a.Length >= 5 && a[0] == 0x64, 500) is { } a ? Read(a) : null;
     internal static (int, bool)? Read(byte[] a) => a[4] is 1 or 2 or 4 or 5 ? (Math.Min(a[2] & 0x7F, 100), a[4] >= 4) : null;
     public override bool Alive() => Battery() is not null;
