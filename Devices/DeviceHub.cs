@@ -123,8 +123,8 @@ internal sealed class DeviceHub : IDisposable
     /// <summary>Looks for devices in every place where there isn't one yet.</summary>
     private void Look()
     {
-        var all = HidPort.List(LogitechDevice.Vendor, CorsairDevice.Vendor, RazerDevice.Vendor, SteelSeriesDevice.Vendor); var paths = all.Select(i => i.Path).ToHashSet();
-        foreach (var (path, p) in _ports.Where(x => x.Value.Port.Closed || !paths.Contains(x.Key)).ToList()) { p.Port.Dispose(); _ports.Remove(path); _taken.RemoveAll(t => t.Path == path); }
+        var all = HidPort.List(LogitechDevice.Vendor, CorsairDevice.Vendor, RazerDevice.Vendor, SteelSeriesDevice.Vendor, AsusDevice.Vendor); var paths = all.Select(i => i.Path).ToHashSet();
+        foreach (var (path, p) in _ports.Where(x => x.Value.Port.Closed || !paths.Contains(x.Key)).ToList()) { p.Port.Dispose(); _ports.Remove(path); _taken.RemoveAll(t => t.Path == path); _behind.Remove(path); }
         foreach (var i in all)
         {
             if (i.UsagePage >= 0xFF00 && i.OutLength > 0) Say($"[Aparatos] canal {i.Vendor:X4}:{i.Product:X4} {i.UsagePage:X4}:{i.Usage:X4} entra {i.InLength} sale {i.OutLength} «{i.Name}»");
@@ -136,6 +136,8 @@ internal sealed class DeviceHub : IDisposable
             // The same device may show several channels that would all answer.
             else if (RazerDevice.IsChannel(i)) Place(i, 0, p => _all.Any(d => d is RazerDevice r && r.Product == i.Product) ? null : RazerDevice.Try(p, i, Say));
             else if (SteelSeriesDevice.IsChannel(i)) Place(i, 0, p => _all.Any(d => d is SteelSeriesDevice s && s.Product == i.Product) ? null : SteelSeriesDevice.Try(p, i));
+            else if (i.Vendor == AsusDevice.Vendor && Behind(i, all) is var pair && AsusMouse.IsChannel(i, pair)) Place(i, 0, p => _all.Any(d => d is AsusMouse a && a.Product == i.Product) ? null : AsusMouse.Try(p, i, pair, Say));
+            else if (i.Vendor == AsusDevice.Vendor && Behind(i, all) is var pair2 && AsusKeyboard.IsChannel(i, pair2)) Place(i, 0, p => _all.Any(d => d is AsusKeyboard a && a.Product == i.Product) ? null : AsusKeyboard.Try(p, i, pair2, Say));
             else if (CorsairOld.IsChannel(i)) Place(i, 0, p => new CorsairOld(p, i));
         }
     }
@@ -159,6 +161,15 @@ internal sealed class DeviceHub : IDisposable
         if (d.Version() is { } mine) Firmware.Seen(d.Id, d.Name, d.Maker, d.Kind, mine);
     }
     private readonly HashSet<int> _receivers = new();
+    private readonly Dictionary<string, int[]> _behind = new();
+
+    /// <summary>What an ASUS Omni receiver is paired with, by their numbers. Its first channel tells.</summary>
+    private int[] Behind(HidInfo i, List<HidInfo> all)
+    {
+        if (i.Product != AsusDevice.Omni || all.FirstOrDefault(x => x.Vendor == i.Vendor && x.Product == i.Product && x.OutLength > 0 && x.Path.Contains("mi_02&col01", StringComparison.OrdinalIgnoreCase) && AsusDevice.Unit(x.Path) == AsusDevice.Unit(i.Path)) is not { } first) return Array.Empty<int>();
+        if (_behind.TryGetValue(first.Path, out var known) && known.Length > 0) return known;
+        var found = Open(first) is { } p ? AsusDevice.Behind(p) : Array.Empty<int>(); if (found.Length > 0) Say("[ASUS] receptor Omni: " + string.Join(", ", found.Select(n => n.ToString("X4")))); return _behind[first.Path] = found;
+    }
 
     /// <summary>The receiver answers even when what is behind it sleeps.</summary>
     private void AskReceiver(HidInfo i, List<HidInfo> all)
