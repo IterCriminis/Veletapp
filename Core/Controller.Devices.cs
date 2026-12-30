@@ -193,9 +193,13 @@ internal sealed partial class Controller
 
     public void SetButton(Profile p, int b, KeyAction? a) { lock (_gate) { if (a is null) p.Buttons.Remove(b); else p.Buttons[b] = a; } UseProfile(); SaveSoon(); Changed?.Invoke(); }
 
+    /// <summary>With the automatic rate on, the general profile's own would keep it from ever changing.</summary>
+    private int RateOf(Profile p) => Rates(p.Rate, p == Config.General, Config.Mouse.Faster);
+    internal static int Rates(int own, bool general, bool faster) => general && faster ? 0 : own;
+
     private void UseProfile()
     {
-        Devices.UseProfile(_active.Dpi, _active.Rate); Sound.Update(_program, _active.Sound);
+        Devices.UseProfile(_active.Dpi, RateOf(_active)); Sound.Update(_program, _active.Sound);
         bool any; lock (_gate) any = _active.Buttons.Count + Config.General.Buttons.Count > 0; _buttons.Enable(any);
     }
     public void ProfileDevicesChanged() { UseProfile(); SaveSoon(); }
@@ -205,7 +209,7 @@ internal sealed partial class Controller
         var m = Config.Mouse; if (!m.Managed) { Log.Write("[Ratón] activa antes «Veletapp controla el ratón»"); return; }
         var steps = m.Steps.OrderBy(x => x).ToList(); int now = Devices.WantedDpi;
         int want = how switch { "+" => steps.FirstOrDefault(s => s > now, steps[^1]), "-" => steps.LastOrDefault(s => s < now, steps[0]), _ => steps.FirstOrDefault(s => s > now, steps[0]) };
-        if (_active.Dpi > 0) { _active.Dpi = want; Devices.UseProfile(want, _active.Rate); } else { m.Dpi = want; Devices.HoldDpi(0); }
+        if (_active.Dpi > 0) { _active.Dpi = want; Devices.UseProfile(want, RateOf(_active)); } else { m.Dpi = want; Devices.HoldDpi(0); }
         SaveSoon();
     }
 }
