@@ -46,6 +46,8 @@ Necesita Windows 10 u 11 de 64 bits. Los ajustes se guardan en la carpeta `datos
 | Otros ratones, teclados y auriculares Logitech con HID++ 2.0 | Programado, sin probar |
 | Más de cien identificadores de ratones, teclados y auriculares Corsair | Programado, sin probar |
 | Más de cien ratones y teclados Razer | Programado, sin probar |
+| Teclas con pantalla del Corsair Galleon 100 SD y pantalla de los Vanguard | Programado, sin probar |
+| Más de setenta ratones y teclados ASUS ROG y TUF | Programado, sin probar |
 | Batería de los SteelSeries Arctis, Aerox y Prime inalámbricos | Programado, sin probar |
 | Mandos de PlayStation y Switch | Programado, sin probar |
 | Philips Hue, Yeelight y Govee | Programado, sin probar con lámparas reales |
@@ -93,6 +95,6 @@ dotnet run --project tests/tests.csproj
 
 ## Agradecimientos y licencia
 
-Los protocolos se conocen gracias a [K2](https://github.com/FrankieDedo/k2) y a los proyectos de Base Camp para Linux (Mountain), [Solaar](https://github.com/pwr-Solaar/Solaar) (Logitech), [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub) (Corsair), [OpenRazer](https://github.com/openrazer/openrazer) (Razer), [rivalcfg](https://github.com/flozz/rivalcfg) (SteelSeries), [HeadsetControl](https://github.com/Sapd/HeadsetControl) (auriculares) y [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) (tiras Govee).
+Los protocolos se conocen gracias a [K2](https://github.com/FrankieDedo/k2) y a los proyectos de Base Camp para Linux (Mountain), [Solaar](https://github.com/pwr-Solaar/Solaar) (Logitech), [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub) (Corsair), [OpenRazer](https://github.com/openrazer/openrazer) (Razer), [G-Helper](https://github.com/seerge/g-helper) (ASUS), [rivalcfg](https://github.com/flozz/rivalcfg) (SteelSeries), [HeadsetControl](https://github.com/Sapd/HeadsetControl) (auriculares), [node-elgato-stream-deck](https://github.com/Julusian/node-elgato-stream-deck) (Galleon 100 SD), [KeychronNapeBatteryWidget](https://github.com/gtun/KeychronNapeBatteryWidget) (pantalla del Vanguard) y [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) (teclados ASUS y tiras Govee).
 
 Licencia [GPL 3.0](LICENSE). Proyecto independiente, sin relación con Mountain, Logitech, Corsair, Elgato ni las demás marcas citadas, que son de sus dueños. Úsalo bajo tu responsabilidad.
