@@ -1658,8 +1658,8 @@ Ratones ROG, TUF y ProArt: batería, sensibilidad, frecuencia y luces. Teclados 
   ROG, TUF and ProArt mice: battery, sensitivity, polling rate and lights. ROG and TUF keyboards: per-key lights and, on wireless ones, battery. Being tested.
 Ratones y teclados: batería, sensibilidad, frecuencia y luces.
   Mice and keyboards: battery, sensitivity, polling rate and lights.
-La batería de los auriculares Arctis inalámbricos y de los ratones Aerox y Prime.
-  The battery of the wireless Arctis headsets and of the Aerox and Prime mice.
+La batería de los auriculares Arctis inalámbricos, y la batería y las luces de los ratones Aerox y Prime.
+  Battery of the wireless Arctis headsets, and battery and lights of the Aerox and Prime mice.
 F1 a F4
   F1 to F4
 F5 a F8
@@ -1738,3 +1738,99 @@ Recibiendo datos de {0}: vida {1} %.
   Last match: {0}.
 Todavía no ha llegado nada de ningún juego.
   Nothing has arrived from any game yet.
+
+# Shapes of keyboards and mice, and keys with a screen
+Lo que enseñan las pantallas del teclado y lo que hace el dial.
+  What the keyboard's screens show and what the dial does.
+Veletapp maneja estas teclas
+  Veletapp runs these keys
+Ahora las tiene el programa Stream Deck de Elgato. Ciérralo si quieres manejarlas desde aquí.
+  Elgato's Stream Deck program has them now. Close it if you want to run them from here.
+Si no, quedan para el programa Stream Deck de Elgato.
+  If off, they are left to Elgato's Stream Deck program.
+Pantalla grande
+  Big screen
+Hora y estado del PC
+  Time and PC status
+Solo la hora
+  Time only
+Una imagen
+  A picture
+Teclas con pantalla
+  Screen keys
+En pruebas: aún no se han probado en un Galleon real.
+  Being tested: not tried on a real Galleon yet.
+Elige un giro
+  Choose a turn
+Los dos diales
+  The two dials
+Si no eliges nada, el izquierdo cambia el volumen y el derecho, el brillo de las luces.
+  If you choose nothing, the left one changes the volume and the right one the brightness of the lights.
+Elige una tecla
+  Choose a key
+Todavía no hace nada propio.
+  It does nothing of its own yet.
+Sin imagen propia se ve el icono o el nombre de lo que hace.
+  Without a picture of its own it shows the icon or the name of what it does.
+Quitar
+  Remove
+Sustituye a la primera imagen guardada en el teclado. Si no tiene ninguna, pon antes una con Corsair Web Hub.
+  Replaces the first picture stored in the keyboard. If it has none, add one first with Corsair Web Hub.
+Pantalla del {0}
+  {0} screen
+En pruebas: aún no se ha probado en un teclado real.
+  Being tested: not tried on a real keyboard yet.
+Dial izquierdo: girar a la izquierda
+  Left dial: turn left
+Dial izquierdo: girar a la derecha
+  Left dial: turn right
+Dial izquierdo: pulsar
+  Left dial: press
+Dial derecho: girar a la izquierda
+  Right dial: turn left
+Dial derecho: girar a la derecha
+  Right dial: turn right
+Dial derecho: pulsar
+  Right dial: press
+El siguiente efecto
+  Next effect
+Salida de sonido
+  Sound output
+Completo
+  Full size
+Compacto con numérico (96 %)
+  Compact with numpad (96%)
+Sin numérico (TKL)
+  Without numpad (TKL)
+Compacto (75 %)
+  Compact (75%)
+Con flechas (65 %)
+  With arrows (65%)
+Mínimo (60 %)
+  Minimal (60%)
+De una mano
+  One-handed
+Simétrico
+  Symmetrical
+Pequeño
+  Small
+Para diestros
+  Right-handed
+Con botones a los dos lados
+  Buttons on both sides
+Con muchos botones
+  Many buttons
+Con reposapulgar
+  With thumb rest
+Con botonera lateral
+  With side keypad
+De oficina
+  Office
+Vertical
+  Vertical
+Un color que respira
+  A breathing colour
+Apagadas
+  Off
+«Como el teclado» sigue el efecto que tengas en Luces, también el ambilight.
+  "Like the keyboard" follows the effect you have in Lights, ambilight included.
