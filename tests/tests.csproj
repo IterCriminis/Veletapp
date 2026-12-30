@@ -8,6 +8,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\Sound\juegos.txt" LogicalName="juegos" />
     <EmbeddedResource Include="..\Idiomas\*.txt" LogicalName="idiomas/%(Filename)%(Extension)" />
     <Compile Include="..\Core\*.cs;..\Keyboard\*.cs;..\Lighting\*.cs;..\Devices\*.cs;..\StreamDeck\*.cs;..\Sound\*.cs" />
   </ItemGroup>
