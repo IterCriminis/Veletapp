@@ -1654,6 +1654,8 @@ la descarga no trae el programa
   the program isn't in the download
 la descarga no es un programa
   the download isn't a program
+Ratones ROG, TUF y ProArt: batería, sensibilidad, frecuencia y luces. Teclados ROG y TUF: luces tecla a tecla y, en los inalámbricos, batería. En pruebas.
+  ROG, TUF and ProArt mice: battery, sensitivity, polling rate and lights. ROG and TUF keyboards: per-key lights and, on wireless ones, battery. Being tested.
 Ratones y teclados: batería, sensibilidad, frecuencia y luces.
   Mice and keyboards: battery, sensitivity, polling rate and lights.
 La batería de los auriculares Arctis inalámbricos y de los ratones Aerox y Prime.
