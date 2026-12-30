@@ -592,8 +592,8 @@ Nombre del .exe sin la extensión, separados por comas.
   Name of the .exe without the extension, separated by commas.
 Añadir uno que está abierto
   Add one that is open
-Automático reconoce unos 200 juegos y programas por su nombre.
-  Automatic recognizes about 200 games and programs by name.
+Automático reconoce más de mil juegos y programas.
+  Automatic recognizes over a thousand games and programs.
 La habitual
   The usual one
 Frecuencia del ratón
@@ -998,6 +998,14 @@ Sensor
   Sensor
 Frecuencia
   Polling rate
+Más rápido al jugar
+  Faster while gaming
+Nota cuándo hay un juego delante, sube la frecuencia y la baja unos segundos después de salir.
+  Notices when a game is in front, raises the polling rate, and lowers it a few seconds after you leave.
+Frecuencia al jugar
+  Polling rate in games
+Si el perfil del juego tiene la suya, manda la del perfil.
+  If the game's profile has its own, the profile wins.
 Más alta: más fluidez y más consumo de batería y procesador.
   Higher: smoother, and uses more battery and processor.
 Altura de despegue
@@ -1442,8 +1450,26 @@ Cada uno trae su sonido, la frecuencia del ratón y sus juegos ya puestos. Tu se
   Each brings its sound, mouse polling rate and games already set. Your sensitivity is left alone.
 Resaltar sus teclas
   Highlight its keys
-Pinta las teclas que usa cada tipo de juego. Si no, siguen tus luces.
-  Paints the keys each kind of game uses. If not, your lights stay.
+Pinta las teclas que usa cada juego. Si no, siguen tus luces.
+  Paints the keys each game uses. If not, your lights stay.
+Blanco para moverse, azul para habilidades, naranja para armas y objetos, verde para lo demás.
+  White to move, blue for abilities, orange for weapons and items, green for the rest.
+Aventura y puzles
+  Adventure and puzzles
+Voces y ambiente con calma
+  Voices and atmosphere, calmly
+Adaptarse a cada juego
+  Adapt to each game
+Más rápidas en los de disparos y carreras, más oscuras en los de terror, y sin los botones de abajo en los de estrategia.
+  Faster in shooters and racing, darker in horror, and without the bottom buttons in strategy games.
+Teclas fijas en los juegos
+  Fixed keys in games
+En los juegos conocidos, sus teclas quedan de un color y el resto sigue la pantalla.
+  In known games, their keys keep one colour and the rest follow the screen.
+Crear para un juego
+  Create for one game
+Con las teclas que trae el juego de fábrica. Si otro perfil ya tenía ese juego, pasa al nuevo.
+  With the keys the game comes with. If another profile already had that game, it moves to the new one.
 Pasos por delante, ratón al máximo
   Footsteps in front, mouse at its fastest
 Disparos con cuerpo
