@@ -131,29 +131,43 @@ internal sealed class AsusKeyboard : AsusDevice
     internal static readonly Dictionary<string, (byte Led, byte Key)[][]> Maps = Rows(AsusModels.Lights, 3).ToDictionary(p => p[0], p => p.Skip(1).Select(h => Convert.FromHexString(h).Chunk(2).Select(c => (c[0], c[1])).ToArray()).ToArray());
     private static readonly int[] European = { 3, 4, 5, 7, 8, 11, 12, 15, 18, 19, 20, 23, 25 };
 
-    private readonly Model _m; private readonly (byte Led, byte Key)[] _map = Array.Empty<(byte, byte)>(); private int[]? _shown; private int _count, _profile = -1; private long _last;
+    private readonly Model _m; private readonly (byte Led, byte Key)[] _map = Array.Empty<(byte, byte)>(); private int[]? _shown; private int _count, _profile = -1, _quiet; private long _last; private readonly bool _deaf; private bool _told;
 
     internal static string? Key(HidInfo i, int[] behind) => i.Product == AsusDevice.Omni ? behind.Select(n => $"{n:X4}*").FirstOrDefault(Models.ContainsKey) : Models.ContainsKey($"{i.Product:X4}") ? $"{i.Product:X4}" : null;
     public static bool IsChannel(HidInfo i, int[] behind) => Key(i, behind) is { } k && Channel(i, Models[k].Place);
 
-    private AsusKeyboard(HidPort p, HidInfo i, Model m) : base(p, i)
+    private AsusKeyboard(HidPort p, HidInfo i, Model m, bool deaf) : base(p, i)
     {
-        _m = m; Name = "ASUS " + m.Name; Kind = DeviceKind.Teclado; Lights = m.Lights == "-" ? LightKind.Whole : LightKind.Keys;
+        _m = m; _deaf = deaf; Name = "ASUS " + m.Name; Kind = DeviceKind.Teclado; Lights = m.Lights == "-" ? LightKind.Whole : LightKind.Keys;
         if (Lights == LightKind.Keys) _map = Maps[m.Lights][Ask(0x12, 0x12) is { } a && European.Contains(a[6]) ? 1 : 0];
     }
     public static AsusKeyboard? Try(HidPort p, HidInfo i, int[] behind, Action<string> say)
     {
-        var m = Models[Key(i, behind)!]; if (Exchange(p, Number(i.Path), 0x12, 0) is not { } a || a[5] == 0xFA) return null;
-        say($"[ASUS] {i.Product:X4} {m.Name}: {Convert.ToHexString(a, 0, 20)}"); var d = new AsusKeyboard(p, i, m); return d.HasBattery && d.Battery() is null ? null : d;
+        var m = Models[Key(i, behind)!]; var a = Exchange(p, Number(i.Path), 0x12, 0) ?? Exchange(p, Number(i.Path), 0x12, 0);
+        if (a is null ? !Trusted(i, m) : a[5] == 0xFA) { say($"[ASUS] {i.Product:X4} {m.Name}: no contesta"); return null; }
+        say($"[ASUS] {i.Product:X4} {m.Name}: {(a is null ? "no contesta, lo intento igual" : Convert.ToHexString(a, 0, 20))}"); var d = new AsusKeyboard(p, i, m, a is null); return d.HasBattery && d.Battery() is null ? null : d;
     }
 
-    public override bool Alive() => !Gone && Ask(0x12, 0) is not null;
+    /// <summary>On a cable and with a channel we are sure of, it is there even if it says nothing. G-Helper does the same.</summary>
+    internal static bool Trusted(HidInfo i, Model m) => m.Battery == 0 && m.Place != "-" && i.Product != Omni;
+
+    public override bool Alive() => !Gone && (_deaf || Ask(0x12, 0) is not null);
     public override bool HasBattery => _m.Battery > 0;
     public override (int Percent, bool Charging)? Battery() => Ask(0x12, 1) is { } a && a[_m.Battery] is var v && (v is > 0 and <= 100 || a[9] == 1) ? (Math.Min((int)v, 100), a[9] == 1) : null;
 
     /// <summary>Fourteen lights fit in each message.</summary>
     internal static List<byte[]> Messages(IEnumerable<(byte Led, int Colour)> lights) => lights.Chunk(14)
         .Select(c => new byte[] { 0xC0, 0x81, (byte)c.Length, 0 }.Concat(c.SelectMany(l => new[] { l.Led, (byte)(l.Colour >> 16), (byte)(l.Colour >> 8), (byte)l.Colour })).ToArray()).ToList();
+
+    /// <summary>One message at a time: the next waits for the keyboard to take this one, or it loses some.
+    /// One that never says anything is just sent everything.</summary>
+    private bool Tell(byte[] what)
+    {
+        var q = what.Prepend(Id0).ToArray(); if (_quiet >= 16) return Port.Send(q);
+        var a = Port.Ask(q, x => Answers(q, x), 40); bool no = a is not null && a[1] == 0xFF && a[2] == 0xAA; _quiet = a is null ? _quiet + 1 : 0;
+        if (!_told) { _told = true; Core.Log.Write($"[ASUS] {Name}, colores: {(a is null ? "no contesta" : no ? "los rechaza" : "los acepta")}"); }
+        return !no && !Gone;
+    }
 
     public override bool Paint(Func<int, int?> key, int rest)
     {
@@ -164,11 +178,11 @@ internal sealed class AsusKeyboard : AsusDevice
         if (Lights == LightKind.Whole)
         {
             if (_shown is not null && _shown[0] == rest) return true; _shown = new[] { rest };
-            var q = new byte[] { 0x51, 0x2C, 0, 0, 1, 100, 0, 0, (byte)(rest >> 16), (byte)(rest >> 8), (byte)rest }; return check ? Ask(q) is not null : Send(q);
+            var q = new byte[] { 0x51, 0x2C, 0, 0, 1, 100, 0, 0, (byte)(rest >> 16), (byte)(rest >> 8), (byte)rest }; return Tell(q);
         }
         var want = _map.Select(l => (l.Key > 0 ? key(l.Key) : null) ?? rest).ToArray(); var old = _shown; _shown = want; bool ok = true;
-        foreach (var q in Messages(_map.Select((l, n) => (l.Led, n)).Where(x => old is null || old[x.n] != want[x.n]).Select(x => (x.Led, want[x.n])))) { ok &= check ? Ask(q) is not null : Send(q); check = false; }
+        foreach (var q in Messages(_map.Select((l, n) => (l.Led, n)).Where(x => old is null || old[x.n] != want[x.n]).Select(x => (x.Led, want[x.n])))) ok &= Tell(q);
         return ok;
     }
-    public override void ReleaseLights() { if (_profile is >= 0 and < 6) Ask(0x51, 0, 0, 0, (byte)_profile); _profile = -1; _shown = null; _count = 0; }
+    public override void ReleaseLights() { if (_profile is >= 0 and < 6) Ask(0x51, 0, 0, 0, (byte)_profile); _profile = -1; _shown = null; _count = _quiet = 0; }
 }

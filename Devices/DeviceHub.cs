@@ -198,8 +198,11 @@ internal sealed class DeviceHub : IDisposable
     // ---- lights --------------------------------------------------------------------------------
 
     /// <summary>"" its own effect, "seguir" the keyboard's picture, "arcoiris", "respirar" and a colour, or just a colour.</summary>
-    public string LightsOf(string id) => _cfg.Gadgets.TryGetValue(id, out var v) ? v : "";
-    public void SetLights(string id, string what) { var g = new Dictionary<string, string>(_cfg.Gadgets); if (what == "") g.Remove(id); else g[id] = what; _cfg.Gadgets = g; Remembered?.Invoke(); }
+    public string LightsOf(string id) => Want(_cfg.Gadgets.GetValueOrDefault(id), _all.FirstOrDefault(d => d.Id == id) is { Kind: DeviceKind.Teclado, Lights: LightKind.Keys or LightKind.Whole } b && b.Maker != "Corsair", _cfg.HadEverest);
+    /// <summary>Without an Everest, the Lights page is about the keyboard there is. Not so for Corsair's until it is
+    /// asked for: their special keys stop answering meanwhile.</summary>
+    internal static string Want(string? chosen, bool board, bool everest) => chosen == "propio" ? "" : chosen ?? (board && !everest ? "seguir" : "");
+    public void SetLights(string id, string what) { var g = new Dictionary<string, string>(_cfg.Gadgets); g[id] = what == "" ? "propio" : what; _cfg.Gadgets = g; Remembered?.Invoke(); }
 
     /// <summary>The colour that goes with a choice at a given second. Headsets change slowly: their radio is busy with the sound.</summary>
     internal static int ColourOf(string want, double t, bool headset)
