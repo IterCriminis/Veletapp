@@ -62,6 +62,8 @@ internal sealed partial class MainWindow
             var a = _c.Config.Ambilight.Default;
             s.Children.Add(Theme.Setting("Intensidad del color", Theme.Slider(1, 6, a.Saturation, 0.2, v => v.ToString("0.0"), v => { a.Saturation = v; _c.SaveSoon(); }), "1 es el color tal como sale en pantalla."));
             s.Children.Add(Theme.Setting("Realzar escenas oscuras", Theme.Slider(1, 8, a.MaxAutoGain, 0.5, v => $"x{v:0.0}", v => { a.MaxAutoGain = v; _c.SaveSoon(); })));
+            s.Children.Add(Theme.Setting("Adaptarse a cada juego", Theme.Switch(_c.Config.Ambilight.ByKind, v => { _c.Config.Ambilight.ByKind = v; _c.SaveSoon(); }), "Más rápidas en los de disparos y carreras, más oscuras en los de terror, y sin los botones de abajo en los de estrategia."));
+            s.Children.Add(Theme.Setting("Teclas fijas en los juegos", Theme.Switch(_c.Config.Ambilight.FixedKeys, v => { _c.Config.Ambilight.FixedKeys = v; _c.SaveSoon(); }), "En los juegos conocidos, sus teclas quedan de un color y el resto sigue la pantalla."));
         }
         s.Children.Add(Theme.Setting("Anillo lateral", Theme.Switch(_c.Config.Ring, v => { _c.Config.Ring = v; Changed(); }), "Las luces del borde copian las teclas que tienen al lado."));
         Add(Theme.Card(s, "Ajustes", $"Del perfil «{_c.Active.Name}»."));
@@ -284,7 +286,7 @@ internal sealed partial class MainWindow
                 var open = OpenPrograms(); var pick = Theme.Combo(open.Select(o => (o, o)).ToArray(), "", v => { if (!p.Programs.Contains(v, StringComparer.OrdinalIgnoreCase)) programs.Text = string.Join(", ", p.Programs.Append(v)); }, 260);
                 s.Children.Add(Theme.Setting("Añadir uno que está abierto", pick));
             }
-            s.Children.Add(Theme.Setting("Sonido", Theme.Combo(SoundChoices("Automático"), p.Sound, v => { p.Sound = v; _c.ProfileDevicesChanged(); }, 260), "Automático reconoce unos 200 juegos y programas por su nombre."));
+            s.Children.Add(Theme.Setting("Sonido", Theme.Combo(SoundChoices("Automático"), p.Sound, v => { p.Sound = v; _c.ProfileDevicesChanged(); }, 260), "Automático reconoce más de mil juegos y programas."));
             var dpis = new[] { 0, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 3000, 3200, 4000, 6400 }.Append(p.Dpi).Distinct().OrderBy(x => x).Select(x => (x, x == 0 ? "La habitual" : x + " DPI")).ToArray();
             s.Children.Add(Theme.Setting("Sensibilidad del ratón", Theme.Combo(dpis, p.Dpi, v => { p.Dpi = v; _c.ProfileDevicesChanged(); })));
             if (_c.Devices.MouseRates.Length > 0) s.Children.Add(Theme.Setting("Frecuencia del ratón", Theme.Combo(_c.Devices.MouseRates.Select(x => (x, x + " Hz")).Prepend((0, "La habitual")).ToArray(), p.Rate, v => { p.Rate = v; _c.ProfileDevicesChanged(); })));
@@ -299,15 +301,19 @@ internal sealed partial class MainWindow
             s.Children.Add(row);
             Add(Theme.Card(s, p.Name, about));
         }
-        // ---- by kind of game
-        var kinds = new WrapPanel(); string NameOf(Genres.Genre g) => L.T(g.Name); bool Has(Genres.Genre g) => _c.Config.Profiles.Any(x => x.Name == NameOf(g)); var missing = Genres.All.Where(g => !Has(g)).ToList();
+        // ---- by game, and by kind of game
+        var kinds = new WrapPanel(); var games = new WrapPanel(); string NameOf(Genres.Genre g) => L.T(g.Name); bool Has(Genres.Genre g) => _c.Config.Profiles.Any(x => x.Name == NameOf(g)); var missing = Genres.All.Where(g => !Has(g)).ToList();
         void Create(IEnumerable<Genres.Genre> which)
         {
-            foreach (var g in which) _c.Config.Profiles.Add(Genres.Make(g, NameOf(g), _c.Config.General, _c.Config.Profiles.SelectMany(x => x.Programs), _c.Devices.MouseRates, _paintGenres)); _c.ProfilesEdited(); Go("perfiles");
+            foreach (var g in which) { Genres.Claim(g, _c.Config.Profiles.Skip(1)); _c.Config.Profiles.Add(Genres.Make(g, NameOf(g), _c.Config.General, _c.Config.Profiles.SelectMany(x => x.Programs), _c.Devices.MouseRates, _paintGenres)); } _c.ProfilesEdited(); Go("perfiles");
         }
         foreach (var g in missing) { var b = Theme.Button(g.Name, () => Create(new[] { g })); b.ToolTip = L.T(g.Note); b.Margin = new Thickness(0, 0, 8, 8); kinds.Children.Add(b); }
         if (missing.Count > 1) { var b = Theme.Button("Crear todos", () => Create(missing), true); b.Margin = new Thickness(0, 0, 8, 8); kinds.Children.Add(b); }
-        if (missing.Count > 0) Add(Theme.Card(Theme.Column(Theme.Setting("Resaltar sus teclas", Theme.Switch(_paintGenres, v => _paintGenres = v), "Pinta las teclas que usa cada tipo de juego. Si no, siguen tus luces."), Theme.With(kinds, k => k.Margin = new Thickness(0, 12, 0, 0))),
+        foreach (var g in Genres.Games.Where(g => !Has(g))) { var b = Theme.Button(g.Name, () => Create(new[] { g })); b.Margin = new Thickness(0, 0, 8, 8); games.Children.Add(b); }
+        FrameworkElement Highlight() => Theme.Setting("Resaltar sus teclas", Theme.Switch(_paintGenres, v => { _paintGenres = v; Go("perfiles"); }), "Pinta las teclas que usa cada juego. Si no, siguen tus luces.");
+        if (games.Children.Count > 0) Add(Theme.Card(Theme.Column(Highlight(), Theme.Text("Blanco para moverse, azul para habilidades, naranja para armas y objetos, verde para lo demás.", 13, Theme.Dim), Theme.With(games, k => k.Margin = new Thickness(0, 12, 0, 0))),
+            "Crear para un juego", "Con las teclas que trae el juego de fábrica. Si otro perfil ya tenía ese juego, pasa al nuevo."));
+        if (missing.Count > 0) Add(Theme.Card(Theme.Column(Highlight(), Theme.With(kinds, k => k.Margin = new Thickness(0, 12, 0, 0))),
             "Crear por tipo de juego", "Cada uno trae su sonido, la frecuencia del ratón y sus juegos ya puestos. Tu sensibilidad no se toca."));
 
         var link = Theme.Box("", _ => { }, 300); var said = Theme.Text("", 13, Theme.Dim);

@@ -106,6 +106,11 @@ internal sealed partial class MainWindow
 
             var sensor = new StackPanel();
             if (d.MouseRates.Length > 0) sensor.Children.Add(Theme.Setting("Frecuencia", Theme.Combo(d.MouseRates.Select(r => (r, r + " Hz")).ToArray(), m.Rate, v => { m.Rate = v; d.MouseSettingsChanged(); _c.SaveSoon(); }), "Más alta: más fluidez y más consumo de batería y procesador."));
+            if (d.MouseRates.Length > 1)
+            {
+                sensor.Children.Add(Theme.Setting("Más rápido al jugar", Theme.Switch(m.Faster, v => { m.Faster = v; if (v && !d.MouseRates.Contains(m.GameRate)) m.GameRate = d.MouseRates.Max(); d.MouseSettingsChanged(); _c.SaveSoon(); Go("raton"); }), "Nota cuándo hay un juego delante, sube la frecuencia y la baja unos segundos después de salir."));
+                if (m.Faster) sensor.Children.Add(Theme.Setting("Frecuencia al jugar", Theme.Combo(d.MouseRates.Select(r => (r, r + " Hz")).ToArray(), m.GameRate, v => { m.GameRate = v; d.MouseSettingsChanged(); _c.SaveSoon(); }), "Si el perfil del juego tiene la suya, manda la del perfil."));
+            }
             if (d.LiftOff is int lift) sensor.Children.Add(Theme.Setting("Altura de despegue", Theme.Combo(new[] { (0, "Baja"), (1, "Media"), (2, "Alta") }, m.LiftOff >= 0 ? m.LiftOff : lift, v => { m.LiftOff = v; d.MouseSettingsChanged(); _c.SaveSoon(); }), "A qué altura deja de moverse el puntero al levantar el ratón."));
             if (sensor.Children.Count > 0) Add(Theme.Card(sensor, "Sensor"));
         }
