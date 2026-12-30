@@ -61,6 +61,7 @@ internal sealed partial class Controller : IDisposable
         Obs = new Obs(cfg); Games = new GameFeed(cfg, () => _program); Updates = new Updater(cfg); Updates.Changed += SaveSoon; Lights.Over = DrawOver; Scripts.Listen(DeckOrder, _end.Token);
         Room = new SmartLights(cfg, () => RoomPicture());
         Deck = new DeckBridge(cfg, DeckState, DeckOrder);
+        Galleon = new GalleonDeck(cfg, OnDeck, ActionFor, Pc.Read, () => Peripheral.Average(OpenRgb.Bands(Lights.Frame, cfg.Brightness))); Galleon.Changed += () => Changed?.Invoke();
         ShowEffect(); UseProfile();
         _thread = new Thread(Run) { IsBackground = true, Name = "Veletapp control" };
         _thread.Start();
@@ -239,6 +240,19 @@ internal sealed partial class Controller : IDisposable
         if (ActionFor(id) is { } a) _press.Down(id, a);
     }
 
+    /// <summary>The keys with a screen that a keyboard may carry apart. Its dials do something even before being told.</summary>
+    public GalleonDeck Galleon { get; }
+    private void OnDeck(int id, bool down)
+    {
+        if (id < KeyMap.DeckDial || ActionFor(id) is not null || Recording) { OnKey(id, down); return; }
+        if (down && DialDefault(id) is { } a) RunAction(a, true);
+    }
+    internal static KeyAction DialDefault(int id) => (id - KeyMap.DeckDial) switch
+    {
+        0 => new KeyAction { Kind = ActionKind.Multimedia, Value = "voldown" }, 1 => new KeyAction { Kind = ActionKind.Multimedia, Value = "volup" }, 2 => new KeyAction { Kind = ActionKind.Multimedia, Value = "mute" },
+        3 => new KeyAction { Kind = ActionKind.Brillo, Value = "-" }, 4 => new KeyAction { Kind = ActionKind.Brillo, Value = "+" }, _ => new KeyAction { Kind = ActionKind.Efecto, Value = "siguiente" },
+    };
+
     public KeyAction? ActionFor(int id)
     {
         lock (_gate) return _active.Keys.TryGetValue(id, out var a) || Config.General.Keys.TryGetValue(id, out a) ? a : null;
@@ -348,7 +362,7 @@ internal sealed partial class Controller : IDisposable
     public void Dispose()
     {
         _stop.Set(); _thread.Join(3000);
-        _end.Cancel(); Updates.Dispose(); Games.Dispose(); Obs.Dispose(); _buttons.Dispose(); Deck.Dispose(); Room.Dispose(); Rgb.Dispose(); Devices.Dispose();
+        _end.Cancel(); Updates.Dispose(); Games.Dispose(); Obs.Dispose(); _buttons.Dispose(); Deck.Dispose(); Galleon.Dispose(); Room.Dispose(); Rgb.Dispose(); Devices.Dispose();
         Disconnect(restoreKeys: true);
         Lights.Dispose(); Pc.Stop();
         SaveNow();

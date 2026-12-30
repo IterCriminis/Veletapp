@@ -160,6 +160,23 @@ internal sealed partial class Controller
         _shownVolume = vol;
     }
 
+    /// <summary>The picture of one of the Galleon's keys (0-11) or its screen (12); null takes it away.</summary>
+    public void DeckPicture(int i, string? file)
+    {
+        string old = Config.Deck.Pictures[i] ?? "", name = "";
+        if (file is not null) { using var src = System.Drawing.Image.FromFile(file); using var b = Pictures.Fit(src, i == GalleonDeck.Keys ? GalleonDeck.Wide : GalleonDeck.KeySize, i == GalleonDeck.Keys ? GalleonDeck.High : GalleonDeck.KeySize); name = $"tecla-{i + 1}-{DateTime.Now:yyyyMMddHHmmss}.png"; b.Save(Path.Combine(Paths.Data, name), System.Drawing.Imaging.ImageFormat.Png); }
+        Config.Deck.Pictures[i] = name; if (i == GalleonDeck.Keys && file is not null) Config.Deck.Shows = "imagen"; if (old != "") try { File.Delete(Path.Combine(Paths.Data, old)); } catch (IOException) { } SaveSoon(); Galleon.Redraw();
+    }
+
+    /// <summary>Puts a picture in the screen of a Corsair Vanguard. Throws with a reason the person can read.</summary>
+    public async Task VanguardPicture(string file, Action<int> progress)
+    {
+        byte[] points; string name = "pantalla-vanguard.png";
+        using (var src = System.Drawing.Image.FromFile(file)) using (var b = Pictures.Fit(src, CorsairDevice.ScreenWidth, CorsairDevice.ScreenHeight)) { points = Pictures.ToPixels(b); b.Save(Path.Combine(Paths.Data, name), System.Drawing.Imaging.ImageFormat.Png); }
+        if (await Devices.StoreScreen(points, progress) is { } wrong) throw new IOException(wrong);
+        Config.Deck.Vanguard = name; SaveSoon(); Log.Write("[Vanguard] imagen guardada");
+    }
+
     /// <summary>Stores a picture in D1-D4 (0-3) or the dial (-1). Throws with a reason the person can read.</summary>
     public Task StorePicture(int key, string file, Action<int> progress) => Task.Run(() =>
     {

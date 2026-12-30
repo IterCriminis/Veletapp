@@ -46,6 +46,19 @@ internal sealed class DialSettings
     public string[] Pictures { get; set; } = new string[5];
 }
 
+/// <summary>The keys with a screen that some Corsair keyboards carry instead of the numpad.</summary>
+internal sealed class DeckSettings
+{
+    public bool On { get; set; } = true;
+    public int Brightness { get; set; } = 80;
+    /// <summary>What the big screen shows: "pc", "reloj" or "imagen".</summary>
+    public string Shows { get; set; } = "pc";
+    /// <summary>Files of the pictures of the twelve keys and, last, the big screen.</summary>
+    public string[] Pictures { get; set; } = new string[13];
+    /// <summary>The one put in a Vanguard's screen.</summary>
+    public string Vanguard { get; set; } = "";
+}
+
 internal sealed class SoundSettings
 {
     public bool On { get; set; } = true;
@@ -187,6 +200,7 @@ internal sealed class Config
     /// <summary>Ask PlayStation controllers for their full messages over Bluetooth.</summary>
     public bool WakePads { get; set; }
     public DialSettings Dial { get; set; } = new();
+    public DeckSettings Deck { get; set; } = new();
     public SoundSettings Sound { get; set; } = new();
     public ObsSettings Obs { get; set; } = new();
     /// <summary>Colour of the headset's logos; empty = the headset's own effect.</summary>
