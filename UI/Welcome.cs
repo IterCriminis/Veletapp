@@ -14,7 +14,7 @@ internal sealed partial class MainWindow
 {
     /// <summary>Other makers' programs that use the same devices, by their processes.</summary>
     private static readonly (string Name, string[] Processes)[] Others =
-        { ("Logitech G HUB", new[] { "lghub", "lghub_agent", "lghub_system_tray" }), ("Corsair iCUE", new[] { "iCUE" }), ("Razer Synapse", new[] { "RazerAppEngine", "Razer Synapse 3" }), ("SteelSeries GG", new[] { "SteelSeriesGG", "SteelSeriesEngine" }) };
+        { ("Logitech G HUB", new[] { "lghub", "lghub_agent", "lghub_system_tray" }), ("Corsair iCUE", new[] { "iCUE" }), ("Razer Synapse", new[] { "RazerAppEngine", "Razer Synapse 3" }), ("SteelSeries GG", new[] { "SteelSeriesGG", "SteelSeriesEngine" }), ("ASUS Armoury Crate", new[] { "ArmouryCrate", "ArmouryCrate.UserSessionHelper" }) };
 
     private static List<Process> Running(string[] names) => names.SelectMany(Process.GetProcessesByName).ToList();
 

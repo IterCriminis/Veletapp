@@ -140,6 +140,7 @@ internal sealed partial class MainWindow
             Theme.Setting("Logitech", new TextBlock(), "Ratones, teclados y auriculares con receptor Lightspeed, Unifying o Bolt, con cable o por Bluetooth. De los auriculares PRO X 2 y similares, la batería y el apagado automático."),
             Theme.Setting("Corsair", new TextBlock(), "Más de cien ratones y teclados, los Virtuoso, HS80, HS70 y Void. De los modelos anteriores a 2019 solo se manejan las luces."),
             Theme.Setting("Razer", new TextBlock(), "Ratones y teclados: batería, sensibilidad, frecuencia y luces."),
+            Theme.Setting("ASUS", new TextBlock(), "Ratones ROG, TUF y ProArt: batería, sensibilidad, frecuencia y luces. Teclados ROG y TUF: luces tecla a tecla y, en los inalámbricos, batería. En pruebas."),
             Theme.Setting("SteelSeries", new TextBlock(), "La batería de los auriculares Arctis inalámbricos y de los ratones Aerox y Prime."),
             Theme.Setting("Los demás", new TextBlock(), "La batería, si el aparato se la da a Windows, y el ecualizador en cualquier auricular.")), "Qué reconoce", "Conéctalo y aparece solo en menos de un minuto."));
 
