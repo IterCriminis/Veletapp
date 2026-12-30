@@ -1072,6 +1072,10 @@ Brillo de sus luces
   Brightness of its lights
 A 0 % la batería dura más.
   At 0 % the battery lasts longer.
+Sigue el efecto de esta página.
+  Follows the effect on this page.
+Elige «Como el teclado» para que siga el efecto de esta página.
+  Choose "Like the keyboard" to make it follow the effect on this page.
 Su efecto, como el teclado o un color.
   Its own effect, like the keyboard, or one color.
 Batería {0}
