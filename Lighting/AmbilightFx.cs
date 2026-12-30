@@ -24,7 +24,7 @@ internal sealed class AmbilightFx : IKeyFx, IPicture
     private readonly double[] _cells = new double[Rim.W * Rim.H * 3], _cellGoal = new double[Rim.W * Rim.H * 3]; private volatile int[]? _picture;
     /// <summary>The whole screen in a few cells, with the same look as the keys.</summary>
     public int[]? Picture => _picture;
-    private ScreenFrame? _seen; private AmbilightGame? _game; private bool _gameKnown;
+    private ScreenFrame? _seen; private AmbilightGame? _game; private (string? Program, bool On)? _fixedFor; private Mood _mood = Mood.Usual;
     private double _gain = 1, _last; private int _bars, _barsCandidate, _barsSeen;
 
     // Averages are taken in linear light: averaging the encoded values makes a small bright torch
@@ -47,13 +47,13 @@ internal sealed class AmbilightFx : IKeyFx, IPicture
         if (f is not null && !ReferenceEquals(f, _seen)) { _seen = f; Sample(f); }
 
         var look = _game?.Look ?? _cfg.Default;
-        double k = 1 - Math.Exp(-dt / _tau), enc = 1 / Math.Clamp(look.Gamma, 0.5, 3);
+        double k = 1 - Math.Exp(-dt / (_tau * _mood.Pace)), enc = 1 / Math.Clamp(look.Gamma, 0.5, 3);
 
         // Auto gain follows the brightest key slowly, so a dark dungeon is lifted without the
         // whole keyboard pumping on every explosion.
         double peak = 0;
         foreach (double v in _goal) if (v > peak) peak = v;
-        double want = peak < 0.002 ? 1 : Math.Clamp(0.8 / peak, 1, Math.Max(1, look.MaxAutoGain));
+        double want = peak < 0.002 ? 1 : Math.Clamp(0.8 / peak, 1, Math.Max(1, Math.Min(look.MaxAutoGain, _mood.Lift)));
         _gain += (want - _gain) * (1 - Math.Exp(-dt / (want < _gain ? 0.15 : 1.5)));
 
         for (int i = 0; i < wire.Length; i++)
@@ -86,14 +86,12 @@ internal sealed class AmbilightFx : IKeyFx, IPicture
 
     private void Sample(ScreenFrame f)
     {
-        var game = _cfg.GameFor(f.Process);
-        if (!_gameKnown || !ReferenceEquals(game, _game))
+        _game = _cfg.GameFor(f.Process); _mood = _cfg.MoodFor(f.Process);
+        if (_fixedFor != (f.Process, _cfg.FixedKeys))
         {
-            _game = game; _gameKnown = true;
-            Array.Clear(_fixed);
-            if (game is not null)
-                foreach (var (vk, rgb) in game.HighlightKeys())
-                    if (_b.IndexOf(vk) is >= 0 and int i) { _fixed[i] = true; _fixedRgb[i] = rgb; }
+            _fixedFor = (f.Process, _cfg.FixedKeys); Array.Clear(_fixed);
+            foreach (var (vk, rgb) in _cfg.FixedFor(f.Process))
+                if (_b.IndexOf(vk) is >= 0 and int i) { _fixed[i] = true; _fixedRgb[i] = rgb; }
         }
         var look = _game?.Look ?? _cfg.Default;
 
@@ -102,7 +100,7 @@ internal sealed class AmbilightFx : IKeyFx, IPicture
         TrackBlackBars(f);
         double C(double v) => Math.Clamp(v, 0, 0.45);
         double x0 = C(look.CropLeft) * w, x1 = w - C(look.CropRight) * w;
-        double y0 = _bars + C(look.CropTop) * (h - 2 * _bars), y1 = h - _bars - C(look.CropBottom) * (h - 2 * _bars);
+        double y0 = _bars + C(look.CropTop) * (h - 2 * _bars), y1 = h - _bars - C(Math.Max(look.CropBottom, _mood.Bottom)) * (h - 2 * _bars);
 
         double hw = (x1 - x0) * 0.045, hh = (y1 - y0) * 0.11;       // half a key's share of the picture
         for (int i = 0; i < _b.Leds.Length; i++)

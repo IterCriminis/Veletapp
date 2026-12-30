@@ -9,10 +9,19 @@ internal sealed class AmbilightConfig
     /// <summary>Screen grabs per second. The keys are animated at 30 fps regardless.</summary>
     public int CaptureFps { get; set; } = 20;
     public AmbilightLook Default { get; set; } = new();
+    /// <summary>In known games, their keys stay at a fixed colour while the rest follow the screen.</summary>
+    public bool FixedKeys { get; set; }
+    /// <summary>Lights with the pace and the darkness that suit each kind of game.</summary>
+    public bool ByKind { get; set; } = true;
+    public Mood MoodFor(string? process) => ByKind && GameFor(process) is null ? Mood.Of(Sound.SoundPresets.ForProgram(process)) : Mood.Usual;
     public List<AmbilightGame> Games { get; set; } = new();
 
     public AmbilightGame? GameFor(string? process) => string.IsNullOrEmpty(process) ? null
         : Games.Find(g => string.Equals(g.Process?.Trim(), process, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The keys that don't follow the screen: those written by hand in the settings file, or the game's own.</summary>
+    public IEnumerable<(int Vk, int Rgb)> FixedFor(string? process) => !FixedKeys ? Array.Empty<(int, int)>()
+        : GameFor(process) is { Highlight.Count: > 0 } g ? g.HighlightKeys() : Core.Genres.KeysOf(process);
 
     /// <summary>Repairs what a hand-edited settings file may contain.</summary>
     public void Fix()
@@ -21,8 +30,26 @@ internal sealed class AmbilightConfig
         Games ??= new List<AmbilightGame>();
         Games.RemoveAll(g => g is null);
         foreach (var g in Games) { g.Look ??= new AmbilightLook(); g.Highlight ??= new(); }
+        // Until 1.1 Diablo IV came with these, and nothing in the program to take them off.
+        foreach (var g in Games) if (g.Highlight.Count == 6 && g.Highlight.GetValueOrDefault("Q") == "#FF0010" && g.Highlight.GetValueOrDefault("1") == "#FFA020" && g.Highlight.GetValueOrDefault("Space") == "#2060FF") g.Highlight.Clear();
         CaptureFps = Math.Clamp(CaptureFps, 5, 60);
     }
+}
+
+/// <summary>What a kind of game asks of the lights, over the person's own settings.</summary>
+/// <param name="Pace">Times the usual fade: less = snappier.</param>
+/// <param name="Lift">The most a dark scene may be brightened, so that a horror game stays dark.</param>
+/// <param name="Bottom">Strip of buttons and maps at the bottom that is not scenery, as a fraction.</param>
+internal sealed record Mood(double Pace, double Lift, double Bottom)
+{
+    public static readonly Mood Usual = new(1, 99, 0);
+    private static readonly Mood Quick = new(0.5, 99, 0), Calm = new(1.6, 99, 0), Dark = new(1.8, 2, 0);
+    public static Mood Of(string? kind) => kind switch
+    {
+        "fps" or "royale" or "carreras" or "lucha" or "ritmo" => Quick, "fpsacc" or "accion" => Quick with { Pace = 0.7 },
+        "terror" or "sigilo" => Dark, "rpg" or "aventura" or "cine" or "simulacion" or "superviv" => Calm,
+        "arpg" => new(0.8, 3, 0.16), "moba" => new(0.8, 99, 0.2), "rts" => new(1.6, 99, 0.2), "mmo" => new(1.2, 99, 0.12), _ => Usual,
+    };
 }
 
 /// <summary>How a picture is turned into key colours.</summary>
@@ -50,15 +77,11 @@ internal sealed class AmbilightGame
     /// <summary>Key name ("1", "Q", "Space", "F5", "Shift"...) to "#RRGGBB".</summary>
     public Dictionary<string, string> Highlight { get; set; } = new();
 
-    /// <summary>Diablo IV with its default controls: skills, potion and evade.</summary>
+    /// <summary>Diablo IV: the strip with its skills and globes is left out of the picture.</summary>
     public static AmbilightGame Diablo4() => new()
     {
         Process = "Diablo IV",
         Look = new AmbilightLook { Saturation = 3.0, Gamma = 1.7, MaxAutoGain = 3.0, CropBottom = 0.16 },
-        Highlight = new()
-        {
-            ["1"] = "#FFA020", ["2"] = "#FFA020", ["3"] = "#FFA020", ["4"] = "#FFA020", ["Q"] = "#FF0010", ["Space"] = "#2060FF",
-        },
     };
 
     public IEnumerable<(int Vk, int Rgb)> HighlightKeys()
