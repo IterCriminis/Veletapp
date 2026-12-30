@@ -18,6 +18,8 @@ internal sealed record PhysicalKey(int Id, string Label, string Name, double X, 
 internal static class KeyMap
 {
     public const int NumEnter = 0x10D, Display1 = 257, DialLeft = 262, DialRight = 263;
+    /// <summary>The twelve keys with a screen of a Galleon 100 SD, and three ids for each of its dials: left, right and press.</summary>
+    public const int Deck1 = 270, DeckDial = 285;
 
     public static IReadOnlyList<PhysicalKey> Main { get; private set; } = BuildMain(false, null);
     /// <summary>Goes up each time the keys change, for whoever keeps a copy.</summary>
@@ -59,6 +61,8 @@ internal static class KeyMap
     public static string NameOf(int id) => id switch
     {
         >= Display1 and < Display1 + 4 => "Tecla con pantalla " + (id - Display1 + 1),
+        >= Deck1 and < Deck1 + 12 => "Tecla con pantalla " + (id - Deck1 + 1),
+        >= DeckDial and < DeckDial + 6 => (id < DeckDial + 3 ? "Dial izquierdo: " : "Dial derecho: ") + ((id - DeckDial) % 3 == 0 ? "girar a la izquierda" : (id - DeckDial) % 3 == 1 ? "girar a la derecha" : "pulsar"),
         DialLeft => "Dial: girar a la izquierda",
         DialRight => "Dial: girar a la derecha",
         _ => Find(id)?.Name ?? "Tecla " + id,
