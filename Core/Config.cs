@@ -111,6 +111,10 @@ internal sealed class MouseSettings
     public bool Managed { get; set; }
     public int Dpi { get; set; } = 800;
     public int Rate { get; set; } = 1000;
+    /// <summary>Another rate while a known game is in front; a profile's own still wins.</summary>
+    public bool Faster { get; set; }
+    public int GameRate { get; set; }
+    public int RateFor(int profile, bool playing) => profile > 0 ? profile : Faster && playing && GameRate > 0 ? GameRate : Rate;
     /// <summary>The steps the DPI buttons go through.</summary>
     public List<int> Steps { get; set; } = new() { 800, 1600, 3200 };
     /// <summary>While a "precision" button is held.</summary>

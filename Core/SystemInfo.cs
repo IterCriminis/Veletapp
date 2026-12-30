@@ -89,10 +89,38 @@ internal sealed class SystemInfo : IPcStatsSource
             IntPtr w = GetForegroundWindow();
             if (w == IntPtr.Zero || GetWindowThreadProcessId(w, out uint pid) == 0) return null;
             using var p = Process.GetProcessById((int)pid);
-            return p.ProcessName;
+            string name = p.ProcessName;
+            if (pid != _lastPid) { _lastPid = pid; Sound.GameLibrary.Saw(name, PathOf(pid)); }
+            return name;
         }
         catch { return null; }                                    // closed in the meantime
     }
+
+    /// <summary>The window in front covers its whole monitor, taskbar included.</summary>
+    public static bool FullScreen()
+    {
+        IntPtr w = GetForegroundWindow(); var m = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        return w != IntPtr.Zero && GetWindowRect(w, out var r) && GetMonitorInfo(MonitorFromWindow(w, 2), ref m) && r.Left <= m.All.Left && r.Top <= m.All.Top && r.Right >= m.All.Right && r.Bottom >= m.All.Bottom;
+    }
+    /// <summary>Windows says a 3D program has the screen for itself, as only games do.</summary>
+    public static bool OwnsScreen() => SHQueryUserNotificationState(out int s) == 0 && s == 3;
+    [StructLayout(LayoutKind.Sequential)] private struct Box { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] private struct MonitorInfo { public int Size; public Box All, Work; public int Flags; }
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr w, out Box r);
+    [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr w, uint otherwise);
+    [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo i);
+    [DllImport("shell32.dll")] private static extern int SHQueryUserNotificationState(out int state);
+
+    private static uint _lastPid;
+    /// <summary>Where a program lives; also works with those that don't let themselves be looked into.</summary>
+    private static string? PathOf(uint pid)
+    {
+        IntPtr h = OpenProcess(0x1000, false, pid); if (h == IntPtr.Zero) return null;
+        try { var s = new System.Text.StringBuilder(1024); int n = s.Capacity; return QueryFullProcessImageName(h, 0, s, ref n) ? s.ToString() : null; } finally { CloseHandle(h); }
+    }
+    [DllImport("kernel32.dll")] private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+    [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "QueryFullProcessImageNameW")] private static extern bool QueryFullProcessImageName(IntPtr h, uint flags, System.Text.StringBuilder path, ref int size);
 
     [StructLayout(LayoutKind.Sequential)] private struct LastInput { public int Size; public uint Time; }
     [StructLayout(LayoutKind.Sequential)] private struct Utilization { public uint Gpu, Memory; }

@@ -139,7 +139,10 @@ internal sealed partial class Controller : IDisposable
     private void FollowProgram()
     {
         string? p = SystemInfo.FrontProgram();
-        if (p is null || p == _program || p == "Veletapp") return;     // looking at Veletapp isn't using another program
+        if (p is null || p == "Veletapp") return;     // looking at Veletapp isn't using another program
+        // Asked every time: a game may open in a window and fill the screen later.
+        Devices.Playing(Veletapp.Sound.SoundPresets.IsGame(p) || Veletapp.Sound.GameLibrary.LooksPlayed(p, SystemInfo.FullScreen(), SystemInfo.OwnsScreen()));
+        if (p == _program) return;
         _program = p;
         Choose(); Sound.Update(p, _active.Sound);
     }
