@@ -32,6 +32,7 @@ internal static class SoundPresets
         P("deportes", "Deportes", "Estadio y comentaristas", 1, 1, 0, 0, 1, 2, 2, 1, 1, 0),
         P("lucha", "Lucha", "Golpes secos", 3, 3.5, 2, 0, 0, 1, 2, 2, 1, 0),
         P("superviv", "Supervivencia y mundo abierto", "Entorno y amenazas", 1, 1, 1, 0, 0, 1, 2, 3, 2, 1),
+        P("aventura", "Aventura y puzles", "Voces y ambiente con calma", 0, 0, 0, 0, 0.5, 1.5, 2, 1, 1, 1),
         P("plataformas", "Plataformas e indie", "Alegre y ligero", 2, 2, 1, 0, 0, 1, 1, 1.5, 2, 2),
         P("ritmo", "Juegos musicales", "Ritmo y brillo", 4, 3, 1, 0, 0, 0.5, 1, 2, 3, 3),
         P("cine", "Cine y series", "Diálogos claros y graves de sala", 4.5, 4, 2, -0.5, 0, 1.5, 2.5, 1.5, 1, 2),
@@ -53,7 +54,7 @@ internal static class SoundPresets
         ("mmo", "Wow WowClassic ffxiv_dx11 Gw2-64 eso64 NewWorld LOSTARK TL ThroneAndLiberty BlackDesert64 Albion-Online exefile"),
         ("terror", "DeadByDaylight-Win64-Shipping re2 re3 re4 re7 re8 re9 Phasmophobia AlanWake2 DeadSpace Outlast OPP-Win64-Shipping AI SILENTHILL2-Win64-Shipping SHf-Win64-Shipping Lethal?Company REPO"),
         ("carreras", "ForzaHorizon5 ForzaHorizon6 forza_steamworks_release_final F1_24 F1_25 AC2-Win64-Shipping AssettoCorsaEVO acs iRacingSim64DX11 dirtrally2 EAWRC NeedForSpeedUnbound BeamNG.drive.x64 RocketLeague"),
-        ("simulacion", "FlightSimulator FlightSimulator2024 DCS X-Plane eurotrucks2 amtrucks FarmingSimulator2025Game EliteDangerous64 StarCitizen KSP_x64 elite"),
+        ("simulacion", "FlightSimulator FlightSimulator2024 aces DCS X-Plane eurotrucks2 amtrucks FarmingSimulator2025Game EliteDangerous64 StarCitizen KSP_x64 elite"),
         ("deportes", "FC24 FC25 FC26 FC27 NBA2K25 NBA2K26 NBA2K27 fm fm26 eFootball"),
         ("lucha", "StreetFighter6 Polaris-Win64-Shipping MK12 MK1 GGST-Win64-Shipping DBFighterZ-Win64-Shipping SparkingZERO-Win64-Shipping"),
         ("superviv", "RustClient ArkAscended ShooterGame DayZ_x64 valheim Minecraft.Windows javaw Palworld-Win64-Shipping Subnautica Subnautica2 SonsOfTheForest TheForest NMS Enshrouded ConanSandbox VRising ProjectZomboid64 7DaysToDie Terraria GTA5 GTA5_Enhanced RDR2"),
@@ -70,9 +71,11 @@ internal static class SoundPresets
         foreach (var (p, names) in t) foreach (string n in names.Split(' ')) d.TryAdd(n.Replace('?', ' '), p);     // ? stands for a space
         return d;
     }
+    /// <summary>A known game, not a player or a call.</summary>
+    public static bool IsGame(string? process) => ForProgram(process) is not (null or "cine" or "musica" or "voz");
     /// <summary>The programs known for a sound, as Windows names them.</summary>
     public static IEnumerable<string> ProgramsOf(string sound) => Programs.Where(p => p.Value == sound).Select(p => p.Key);
-    public static string? ForProgram(string? process) => process is not null && Programs.TryGetValue(process, out var p) ? p : null;
+    public static string? ForProgram(string? process) => process is not null && Programs.TryGetValue(process, out var p) ? p : GameLibrary.KindOf(process);
 
     // ---- filters ---------------------------------------------------------------------------
 
