@@ -21,7 +21,7 @@ internal sealed record DeviceState(DeviceKind Kind, string Name, int Percent, bo
 }
 
 /// <summary>What the window shows of a device.</summary>
-internal sealed record Gadget(string Id, string Name, string Maker, DeviceKind Kind, LightKind Lights, bool Main);
+internal sealed record Gadget(string Id, string Name, string Maker, DeviceKind Kind, LightKind Lights, bool Main, bool Keeps = false);
 
 /// <summary>Looks after every Logitech and Corsair device on its own thread: finds them, reads their
 /// batteries every half minute and applies what the person asks for.</summary>
@@ -32,7 +32,7 @@ internal sealed class DeviceHub : IDisposable
     /// <summary>The ones the Mouse and Headset pages are about: the first of each that answers.</summary>
     private Peripheral? _mouse => _all.FirstOrDefault(d => d.Kind == DeviceKind.Raton && d.HasDpi);
     private Peripheral? _headset => _all.FirstOrDefault(d => d.Kind == DeviceKind.Auriculares);
-    public IReadOnlyList<Gadget> Gadgets => _all.Select(d => new Gadget(d.Id, d.Name, d.Maker, d.Kind, d.Lights, d == _mouse || d == _headset)).ToArray();
+    public IReadOnlyList<Gadget> Gadgets => _all.Select(d => new Gadget(d.Id, d.Name, d.Maker, d.Kind, d.Lights, d == _mouse || d == _headset, d.Keeps)).ToArray();
     public Gadget? Mouse => Gadgets.FirstOrDefault(g => g.Main && g.Kind == DeviceKind.Raton); public Gadget? Headset => Gadgets.FirstOrDefault(g => g.Main && g.Kind == DeviceKind.Auriculares);
     /// <summary>A keyboard with a little screen of its own that we can fill, or null.</summary>
     public string? ScreenBoard => _all.OfType<CorsairDevice>().FirstOrDefault(d => d.HasScreen)?.Name;
@@ -57,6 +57,7 @@ internal sealed class DeviceHub : IDisposable
     public int WantedRate => _cfg.Mouse.RateFor(ProfileRate, _playing);
     private volatile bool _playing; private bool _seen; private int _turn;
     public int? Sidetone { get; private set; }
+    public int? HeadsetPreset { get; private set; }
     public int? HeadsetLight { get; private set; }
     public int? HeadsetSleep { get; private set; }
 
@@ -126,7 +127,7 @@ internal sealed class DeviceHub : IDisposable
     /// <summary>Looks for devices in every place where there isn't one yet.</summary>
     private void Look()
     {
-        var all = HidPort.List(LogitechDevice.Vendor, CorsairDevice.Vendor, RazerDevice.Vendor, SteelSeriesDevice.Vendor, AsusDevice.Vendor); var paths = all.Select(i => i.Path).ToHashSet();
+        var all = HidPort.List(LogitechDevice.Vendor, CorsairDevice.Vendor, RazerDevice.Vendor, SteelSeriesDevice.Vendor, AsusDevice.Vendor, FractalScape.Vendor); var paths = all.Select(i => i.Path).ToHashSet();
         foreach (var (path, p) in _ports.Where(x => x.Value.Port.Closed || !paths.Contains(x.Key)).ToList()) { p.Port.Dispose(); _ports.Remove(path); _taken.RemoveAll(t => t.Path == path); _behind.Remove(path); }
         foreach (var i in all)
         {
@@ -141,6 +142,7 @@ internal sealed class DeviceHub : IDisposable
             else if (SteelSeriesDevice.IsChannel(i)) Place(i, 0, p => _all.Any(d => d is SteelSeriesDevice s && s.Product == i.Product) ? null : SteelSeriesDevice.Try(p, i));
             else if (i.Vendor == AsusDevice.Vendor && Behind(i, all) is var pair && AsusMouse.IsChannel(i, pair)) Place(i, 0, p => _all.Any(d => d is AsusMouse a && a.Product == i.Product) ? null : AsusMouse.Try(p, i, pair, Say));
             else if (i.Vendor == AsusDevice.Vendor && Behind(i, all) is var pair2 && AsusKeyboard.IsChannel(i, pair2)) Place(i, 0, p => _all.Any(d => d is AsusKeyboard a && a.Product == i.Product) ? null : AsusKeyboard.Try(p, i, pair2, Say));
+            else if (FractalScape.IsChannel(i)) Place(i, 0, p => _all.Any(d => d is FractalScape) ? null : FractalScape.Try(p, i, Say));
             else if (CorsairOld.IsChannel(i)) Place(i, 0, p => new CorsairOld(p, i));
         }
     }
@@ -225,6 +227,7 @@ internal sealed class DeviceHub : IDisposable
             foreach (var d in all)
             {
                 if (d.Lights == LightKind.None) continue; string want = LightsOf(d.Id);
+                if (d.Keeps) { Keep(d, want); continue; }
                 try
                 {
                     if (want == "") { _lit.TryRemove(d.Name, out _); if (painted.Remove(d)) lock (d) d.ReleaseLights(); continue; }
@@ -240,6 +243,18 @@ internal sealed class DeviceHub : IDisposable
             }
         }
         foreach (var d in painted) lock (d) d.ReleaseLights();
+    }
+
+    private readonly Dictionary<Peripheral, (string Has, string Next, long Since)> _kept = new();
+    /// <summary>For those that remember their lights: told only when the choice changes, once it stops changing, and
+    /// apart, because it takes seconds. What was chosen another day is already inside.</summary>
+    private void Keep(Peripheral d, string want)
+    {
+        if (want == "") _lit.TryRemove(d.Name, out _); else _lit[d.Name] = ColourOf(want, 0, true);
+        long now = Environment.TickCount64; if (!_kept.TryGetValue(d, out var k)) k = (want, want, now);
+        if (want != k.Next) k = (k.Has, want, now); else if (want != k.Has && now - k.Since > 1200)
+        { k = (want, want, now); System.Threading.Tasks.Task.Run(() => { bool ok; lock (d) ok = d.Gone || d.Keep(want); Log.Write($"[Luces] {d.Name}: {(ok ? "guardadas" : "no las ha aceptado")}"); }); }
+        _kept[d] = k;
     }
 
     private readonly HashSet<string> _said = new();
@@ -282,7 +297,7 @@ internal sealed class DeviceHub : IDisposable
     }
 
     private void ReadMouse() { var _mouse = this._mouse; MouseDpi = _mouse?.Dpi(); MouseRate = _mouse?.Rate(); MouseRates = _mouse?.Rates() ?? MouseRates; LiftOff = _mouse?.LiftOff(); Changed?.Invoke(); }
-    private void ReadHeadset() { var _headset = this._headset; Sidetone = _headset?.Sidetone(); HeadsetLight = _headset?.LightLevel(); HeadsetSleep = _headset?.Sleep(); Changed?.Invoke(); }
+    private void ReadHeadset() { var _headset = this._headset; Sidetone = _headset?.Sidetone(); HeadsetLight = _headset?.LightLevel(); HeadsetSleep = _headset?.Sleep(); HeadsetPreset = _headset?.Preset(); Changed?.Invoke(); }
 
     private void ApplyMouse()
     {
@@ -337,6 +352,7 @@ internal sealed class DeviceHub : IDisposable
     });
 
     public void SetSidetone(int v) => Do(() => { Said("retorno de voz", _headset?.SetSidetone(v)); ReadHeadset(); });
+    public void SetHeadsetPreset(int v) => Do(() => { Said("ecualizador propio", _headset?.SetPreset(v)); ReadHeadset(); });
     public void SetHeadsetLight(int v) => Do(() => { Said("luz", _headset?.SetLight(v)); ReadHeadset(); });
     public void SetHeadsetSleep(int v) => Do(() => { Said("apagado automático", _headset?.SetSleep(v)); ReadHeadset(); });
     private static void Said(string what, bool? ok) => Log.Write($"[Auriculares] {what}: {(ok == true ? "aplicado" : "los auriculares no lo han aceptado")}");

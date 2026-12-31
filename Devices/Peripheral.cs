@@ -41,6 +41,11 @@ internal abstract class Peripheral : IDisposable
     public virtual bool Paint(Func<int, int?> key, int rest) => false;
     /// <summary>Gives the lights back to the device's own effect.</summary>
     public virtual void ReleaseLights() { }
+    /// <summary>Its lights can't be led, only told once what to do; it remembers.</summary>
+    public virtual bool Keeps => false;
+    public virtual bool Keep(string want) => false;
+    /// <summary>Which of the equalizers it has inside is in use, from 1.</summary>
+    public virtual int? Preset() => null; public virtual bool SetPreset(int n) => false;
 
     public virtual void Dispose() { }
 
