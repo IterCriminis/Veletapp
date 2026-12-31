@@ -49,6 +49,7 @@ It needs 64-bit Windows 10 or 11.
 | Screen keys of the Corsair Galleon 100 SD and the Vanguard screen | Written, untested |
 | Over seventy ASUS ROG and TUF mice and keyboards | Written, untested |
 | Battery of the wireless SteelSeries Arctis, Aerox and Prime | Written, untested |
+| Fractal Scape headset: battery, lights and its own equalizer | Written, untested |
 | PlayStation and Switch controllers | Written, untested |
 | Philips Hue, Yeelight and Govee | Written, untested with real lamps |
 
@@ -95,4 +96,4 @@ dotnet run --project tests/tests.csproj
 
 ## License
 
-[GPL 3.0](LICENSE). Protocol knowledge comes from [K2](https://github.com/FrankieDedo/k2), the Base Camp projects for Linux, [Solaar](https://github.com/pwr-Solaar/Solaar), [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub), [OpenRazer](https://github.com/openrazer/openrazer), [G-Helper](https://github.com/seerge/g-helper), [node-elgato-stream-deck](https://github.com/Julusian/node-elgato-stream-deck), [KeychronNapeBatteryWidget](https://github.com/gtun/KeychronNapeBatteryWidget), [rivalcfg](https://github.com/flozz/rivalcfg), [HeadsetControl](https://github.com/Sapd/HeadsetControl) and [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB). Independent project, not affiliated with any of the brands named. Use it at your own risk.
+[GPL 3.0](LICENSE). Protocol knowledge comes from [K2](https://github.com/FrankieDedo/k2), the Base Camp projects for Linux, [Solaar](https://github.com/pwr-Solaar/Solaar), [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub), [OpenRazer](https://github.com/openrazer/openrazer), [G-Helper](https://github.com/seerge/g-helper), [ajuste](https://github.com/kddlb/ajuste), [Scape Local](https://github.com/S0LT4U/scape-local), [fractal-scape-protocol](https://github.com/rhys-saldanha/fractal-scape-protocol), [node-elgato-stream-deck](https://github.com/Julusian/node-elgato-stream-deck), [KeychronNapeBatteryWidget](https://github.com/gtun/KeychronNapeBatteryWidget), [rivalcfg](https://github.com/flozz/rivalcfg), [HeadsetControl](https://github.com/Sapd/HeadsetControl) and [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB). Independent project, not affiliated with any of the brands named. Use it at your own risk.
