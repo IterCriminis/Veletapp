@@ -1064,6 +1064,14 @@ Rueda hacia la derecha
 # ---- headphones ----
 Enciéndelos. Los de Logitech y Corsair muestran aquí su batería y sus ajustes; el ecualizador funciona con cualquiera.
   Turn them on. Logitech and Corsair ones show their battery and settings here; the equalizer works with any.
+Ecualizador de los auriculares
+  Headset equalizer
+Los tres que llevan dentro. Suena además del ecualizador de Veletapp: deja uno plano si usas los dos.
+  The three stored inside. It adds to Veletapp's own equalizer: leave one of them flat if you use both.
+Se guarda dentro y sustituye al efecto que tuviera. Para volver a uno de su marca, usa Adjust Pro.
+  It is saved inside and replaces the effect it had. To go back to one of its maker's, use Adjust Pro.
+Los auriculares Scape: batería, luces, sus tres ecualizadores y oír tu propia voz. En pruebas.
+  The Scape headset: battery, lights, its three equalizers and hearing your own voice. In testing.
 Oír tu propia voz
   Hear your own voice
 Apagarse sin sonido
