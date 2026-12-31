@@ -49,6 +49,10 @@ Mice: battery, sensitivity, polling rate and lights, also through the Omni recei
 
 Headsets, battery only. Mice, battery and lights: Arctis 1, 7, 7X, 7P and 7+, Arctis Pro, Arctis Nova 3P, 3X, 5, 5X, 7, 7X and Pro Wireless, and the wireless Aerox 3, 5 and 9 and Prime mice.
 
+## Fractal: untested
+
+Scape headset, through its receiver or its cable: battery, lights (one colour, breathing, rainbow or off), choosing one of its three equalizers and hearing your own voice. The colour is saved inside and replaces the effect it had. It can't be controlled over Bluetooth or while on its dock.
+
 ## Batteries of other devices
 
 Any Bluetooth device that reports its battery to Windows, Xbox controllers (tested), and PlayStation and Switch controllers (untested).

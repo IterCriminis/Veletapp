@@ -49,6 +49,10 @@ Ratones: batería, sensibilidad, frecuencia y luces, también a través del rece
 
 En los auriculares, solo la batería. En los ratones, batería y luces: Arctis 1, 7, 7X, 7P y 7+, Arctis Pro, Arctis Nova 3P, 3X, 5, 5X, 7, 7X y Pro Wireless, y los ratones Aerox 3, 5 y 9 y Prime inalámbricos.
 
+## Fractal: sin probar
+
+Auriculares Scape, con su receptor o por cable: batería, luces (un color, respiración, arcoíris o apagadas), elegir entre sus tres ecualizadores y oír tu propia voz. El color se guarda dentro y sustituye al efecto que tuvieran. No se pueden manejar por Bluetooth ni mientras están en su base.
+
 ## Baterías de otros aparatos
 
 Cualquier aparato Bluetooth que dé su batería a Windows, mandos Xbox (probado), y mandos de PlayStation y Switch (sin probar).
