@@ -214,6 +214,7 @@ internal sealed partial class MainWindow
         Add(DeviceCard(DeviceKind.Auriculares, d.Headset, d.State(DeviceKind.Auriculares), "Auriculares", "Enciéndelos. Los de Logitech y Corsair muestran aquí su batería y sus ajustes; el ecualizador funciona con cualquiera.", s =>
         {
             if (d.Sidetone is int side) s.Children.Add(Theme.Setting("Oír tu propia voz", Theme.Slider(0, 100, side, 5, Pct, v => d.SetSidetone((int)v), onRelease: true)));
+            if (d.HeadsetPreset is int own) s.Children.Add(Theme.Setting("Ecualizador de los auriculares", Theme.Combo(new[] { (1, "1"), (2, "2"), (3, "3") }, own, v => d.SetHeadsetPreset(v)), "Los tres que llevan dentro. Suena además del ecualizador de Veletapp: deja uno plano si usas los dos."));
             if (d.HeadsetSleep is int nap) s.Children.Add(Theme.Setting("Apagarse sin sonido", Theme.Combo(new[] { (0, "Nunca"), (5, "5 minutos"), (10, "10 minutos"), (15, "15 minutos"), (30, "30 minutos"), (60, "1 hora") }, nap, v => d.SetHeadsetSleep(v))));
             if (d.HeadsetLight is int lamp) s.Children.Add(Theme.Setting("Brillo de sus luces", Theme.Slider(0, 100, lamp, 10, Pct, v => d.SetHeadsetLight((int)v), onRelease: true), "A 0 % la batería dura más."));
             if (d.Headset is { Lights: not LightKind.None }) s.Children.Add(Theme.Setting("Luces", LightChoice(d.Headset!, "sonido"), LightHelp(d.Headset!)));

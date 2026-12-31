@@ -140,6 +140,7 @@ internal sealed partial class MainWindow
             Theme.Setting("Razer", new TextBlock(), "Ratones y teclados: batería, sensibilidad, frecuencia y luces."),
             Theme.Setting("ASUS", new TextBlock(), "Ratones ROG, TUF y ProArt: batería, sensibilidad, frecuencia y luces. Teclados ROG y TUF: luces tecla a tecla y, en los inalámbricos, batería. En pruebas."),
             Theme.Setting("SteelSeries", new TextBlock(), "La batería de los auriculares Arctis inalámbricos, y la batería y las luces de los ratones Aerox y Prime."),
+            Theme.Setting("Fractal", new TextBlock(), "Los auriculares Scape: batería, luces, sus tres ecualizadores y oír tu propia voz. En pruebas."),
             Theme.Setting("Los demás", new TextBlock(), "La batería, si el aparato se la da a Windows, y el ecualizador en cualquier auricular.")), "Qué reconoce", "Conéctalo y aparece solo en menos de un minuto."));
 
         void Row(string name, string maker, DeviceKind kind, bool on, DeviceState? s, UIElement? control, string? note, FirmwareRecord? fw = null)
@@ -167,11 +168,11 @@ internal sealed partial class MainWindow
     private FrameworkElement LightChoice(Gadget g, string page)
     {
         var hub = _c.Devices; string what = hub.LightsOf(g.Id); bool breathe = what.StartsWith("respirar"), colour = breathe || what.StartsWith('#'); string kind = breathe ? "respirar" : what == "#000000" ? "apagadas" : colour ? "color" : what, tint = breathe ? what[8..].Trim() : colour && what != "#000000" ? what : "#4CC38A";
-        var ways = new List<(string, string)> { ("", "Su efecto"), ("seguir", "Como el teclado"), ("color", "Un color") }; if (g.Kind != DeviceKind.Auriculares) ways.Add(("respirar", "Un color que respira")); ways.Add(("arcoiris", "Arcoíris")); ways.Add(("apagadas", "Apagadas"));
+        var ways = new List<(string, string)> { ("", "Su efecto"), ("color", "Un color") }; if (!g.Keeps) ways.Insert(1, ("seguir", "Como el teclado")); if (g.Kind != DeviceKind.Auriculares || g.Keeps) ways.Add(("respirar", "Un color que respira")); ways.Add(("arcoiris", "Arcoíris")); ways.Add(("apagadas", "Apagadas"));
         var pick = Theme.Combo(ways.ToArray(), kind, v => { hub.SetLights(g.Id, v switch { "color" => tint, "respirar" => "respirar " + tint, "apagadas" => "#000000", _ => v }); Go(page); }); Theme.Name(pick, "Luces de " + g.Name);
         return kind is "color" or "respirar" ? Theme.Row(Theme.With(Swatch(tint, v => hub.SetLights(g.Id, breathe ? "respirar " + v : v)), x => x.Margin = new Thickness(0, 0, 10, 0)), pick) : pick;
     }
-    private string? LightNote(Gadget g) => g.Maker == "Corsair" && _c.Devices.LightsOf(g.Id) != "" ? "Mientras Veletapp lleva sus luces, alguna tecla especial o botón extra puede no responder. Vuelve a «Su efecto» si lo notas." : null;
+    private string? LightNote(Gadget g) => g.Keeps ? "Se guarda dentro y sustituye al efecto que tuviera. Para volver a uno de su marca, usa Adjust Pro." : g.Maker == "Corsair" && _c.Devices.LightsOf(g.Id) != "" ? "Mientras Veletapp lleva sus luces, alguna tecla especial o botón extra puede no responder. Vuelve a «Su efecto» si lo notas." : null;
     private string LightHelp(Gadget g) => LightNote(g) ?? "«Como el teclado» sigue el efecto que tengas en Luces, también el ambilight.";
 
     /// <summary>The version it has and whether there is another.</summary>
